@@ -20,7 +20,7 @@ If you fork FluxPolo, please give your version its own name and logo. The FluxPo
 2. `supabase/migrations/`: the database schema, in order.
 3. `drizzle/migrations/0000_tighten_team_and_pdf_storage_rules.sql`: a later rule change for team creation and PDF storage. It is not in `supabase/migrations`, so it must be run separately.
 4. `supabase/records/20261225_record_internal_endpoint_hardening.sql`: security hardening for the signup trigger, internal secrets, password reset limits and claiming teams with no members.
-5. `supabase/setup/`: the project URL setting, the two Vault secrets and the weekly guide job.
+5. `supabase/setup/`: the project URL, the two Vault secrets and the weekly guide job.
 6. `supabase/functions/`: the backend functions (PDF export, emails, sitemap, guide writer).
 7. `.env.example`: the browser settings, with placeholders.
 
@@ -47,7 +47,7 @@ Run these in your Supabase project's SQL editor, in this order:
 4. `supabase/setup/01_project_url_and_vault_secrets.sql`, after replacing `YOUR_PROJECT_REF` with your project ref and replacing `PASTE_NEW_RANDOM_VALUE_1` and `PASTE_NEW_RANDOM_VALUE_2` with two new random values of at least 32 characters. Do not reuse values from another project.
 5. `supabase/setup/02_weekly_seo_job.sql`, which creates the weekly guide job (Mondays at 09:00 UTC).
 
-The signup trigger and the weekly job read your project URL from the database setting `app.settings.supabase_url`. If that setting is missing, they cannot reach your functions.
+The signup trigger and the weekly job read your project URL from the Vault secret `fluxpolo_supabase_url`, which step 4 creates. If the database setting `app.settings.supabase_url` already exists, they use that setting first. If neither is set, they cannot reach your functions.
 
 To make yourself an admin, sign up in the app first, then add an `admin` row for your user in `public.user_roles`. The admin page controls the guides.
 

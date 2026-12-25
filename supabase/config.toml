@@ -21,9 +21,6 @@ verify_jwt = true
 [functions.generate-and-publish-seo-post]
 verify_jwt = false
 
-[functions.generate-game-summary]
-verify_jwt = false
-
 [functions.send-password-reset]
 verify_jwt = false
 

@@ -6,8 +6,12 @@
 -- .supabase.co in your project URL). Do not use anyone else's project.
 
 -- 1a. Tell the database where this project's edge functions live.
---     The signup trigger and the weekly job build their URLs from this setting.
-ALTER DATABASE postgres SET app.settings.supabase_url = 'https://YOUR_PROJECT_REF.supabase.co';
+--     The signup trigger and the weekly job build their URLs from this value.
+--     It is stored as a Vault secret because the SQL editor is not allowed to run
+--     ALTER DATABASE ... SET for custom settings such as app.settings.supabase_url.
+--     If that database setting already exists, the signup trigger and weekly job use it first.
+SELECT vault.create_secret('https://YOUR_PROJECT_REF.supabase.co', 'fluxpolo_supabase_url', 'Project URL used by the signup trigger and the weekly-seo-publish cron job')
+WHERE NOT EXISTS (SELECT 1 FROM vault.secrets WHERE name = 'fluxpolo_supabase_url');
 
 -- 1b. Create the two Vault secrets with NEW random values.
 --     Generate each value yourself, for example with:  select encode(gen_random_bytes(32), 'hex');

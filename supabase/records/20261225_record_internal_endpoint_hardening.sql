@@ -59,7 +59,7 @@ begin
   -- Call welcome email edge function via pg_net. Never let email problems fail signup.
   begin
     perform net.http_post(
-      url := current_setting('app.settings.supabase_url', true) || '/functions/v1/send-welcome-email',
+      url := coalesce(nullif(current_setting('app.settings.supabase_url', true), ''), (select decrypted_secret from vault.decrypted_secrets where name = 'fluxpolo_supabase_url')) || '/functions/v1/send-welcome-email',
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
         'x-internal-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'fluxpolo_welcome_email_secret')
@@ -115,7 +115,7 @@ BEGIN
         '0 9 * * 1',
         $cmd$
   SELECT net.http_post(
-    url := current_setting('app.settings.supabase_url', true) || '/functions/v1/generate-and-publish-seo-post',
+    url := coalesce(nullif(current_setting('app.settings.supabase_url', true), ''), (select decrypted_secret from vault.decrypted_secrets where name = 'fluxpolo_supabase_url')) || '/functions/v1/generate-and-publish-seo-post',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'x-cron-secret', (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'fluxpolo_seo_cron_secret')
