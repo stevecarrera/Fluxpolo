@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ALTER COLUMN trial_games_limit DROP DEFAULT;

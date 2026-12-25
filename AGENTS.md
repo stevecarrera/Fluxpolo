@@ -1,0 +1,7 @@
+
+## SEO pages
+- Guide pages (/learn and /learn/:slug) are prerendered at build time by the Vite plugin in scripts/prerender-learn.ts, which must fail safe (any fetch error or timeout skips it and the build still succeeds). Why: crawlers and link previews need the article in the HTML, and a publish must never break because the backend was unreachable.
+- Head tags and JSON-LD come from the pure helpers in src/lib/seoSchema.ts, src/lib/headTags.ts and src/lib/prerenderHtml.ts, shared by the app and the prerender; keep them free of browser APIs and the "@" alias. Why: vite.config.ts imports them in Node.
+- The blog generator's parsing, validation and clean-up rules live in supabase/functions/_shared/seoPostHelpers.ts, a pure module with no Deno or remote imports, tested from src/lib/seoPostHelpers.test.ts. Why: both generator functions share them and Vitest must be able to import the file.
+- The guides pages' static HTML in src/lib/prerenderHtml.ts mirrors the React components in src/components/site and src/components/ArticleLayout.tsx; change both together, keep shared copy in src/lib/siteContent.ts and src/lib/contact.ts (pure, no "@" alias), and keep src/components/site/prerenderParity.test.tsx passing. Why: the prerendered page must look the same before and after the app loads.
+- Public site design tokens, the shared footer and the contact dialog are styled in src/components/site/site.css, which must stay imported by an eagerly loaded component. Why: prerendered pages are styled only by the main CSS bundle linked in index.html.

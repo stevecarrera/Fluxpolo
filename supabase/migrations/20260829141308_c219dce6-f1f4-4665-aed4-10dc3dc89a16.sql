@@ -1,0 +1,15 @@
+ALTER POLICY "Users can delete cap overrides from accessible teams" ON public.game_cap_overrides TO authenticated;
+ALTER POLICY "Users can insert cap overrides to accessible teams" ON public.game_cap_overrides TO authenticated;
+ALTER POLICY "Users can update cap overrides from accessible teams" ON public.game_cap_overrides TO authenticated;
+ALTER POLICY "Users can view cap overrides from accessible teams" ON public.game_cap_overrides TO authenticated;
+ALTER POLICY "Users can delete opponents from accessible teams" ON public.opponents TO authenticated;
+ALTER POLICY "Users can insert opponents to accessible teams" ON public.opponents TO authenticated;
+ALTER POLICY "Users can update opponents from accessible teams" ON public.opponents TO authenticated;
+ALTER POLICY "Users can view opponents from accessible teams" ON public.opponents TO authenticated;
+ALTER POLICY "Users can insert pdf_links for accessible teams" ON public.pdf_links TO authenticated;
+ALTER POLICY "Admins can update season pass applications" ON public.season_pass_applications TO authenticated;
+ALTER POLICY "Admins can view season pass applications" ON public.season_pass_applications TO authenticated;
+ALTER POLICY "Admins can manage all posts" ON public.seo_posts TO authenticated;
+ALTER POLICY "Admins can manage seo_settings" ON public.seo_settings TO authenticated;
+ALTER POLICY "Admins can manage all topics" ON public.seo_topics TO authenticated;
+ALTER POLICY "Users can view accessible teams" ON public.teams TO authenticated;

@@ -1,0 +1,90 @@
+
+-- Bug 2: Include five_on_six_save in total saves count
+-- Update vw_player_game_stats view
+CREATE OR REPLACE VIEW public.vw_player_game_stats AS
+SELECT p.id AS player_id,
+    p.team_id,
+    p.is_goalie,
+    se.game_id,
+    p.jersey_number,
+    p.first_name,
+    p.last_name,
+    count(CASE WHEN se.stat_type = ANY (ARRAY['goal','ejection_shot_made','five_meter_taken_made','direct_shot_made']) THEN 1 END) AS goals,
+    count(CASE WHEN se.stat_type = 'assist' THEN 1 END) AS assists,
+    count(CASE WHEN se.stat_type = ANY (ARRAY['steal','five_on_six_steal']) THEN 1 END) AS steals,
+    count(CASE WHEN se.stat_type = ANY (ARRAY['field_block','five_on_six_field_block']) THEN 1 END) AS blocks,
+    count(CASE WHEN se.stat_type = 'turnover' THEN 1 END) AS turnovers,
+    count(CASE WHEN se.stat_type = 'sprint_won' THEN 1 END) AS sprint_won,
+    count(CASE WHEN se.stat_type = 'sprint_lost' THEN 1 END) AS sprint_lost,
+    count(CASE WHEN se.stat_type = 'shot_on_goal' THEN 1 END) AS shot_on_goal,
+    count(CASE WHEN se.stat_type = ANY (ARRAY['shot_miss','direct_shot_miss','ejection_shot_miss']) THEN 1 END) AS shot_miss,
+    count(CASE WHEN se.stat_type = ANY (ARRAY['shot_miss','direct_shot_miss','ejection_shot_miss']) AND (se.value ->> 'shot_detail') = 'post_bar' THEN 1 END) AS post_bar,
+    count(CASE WHEN se.stat_type = 'five_meter_taken_made' THEN 1 END) AS five_meter_taken_made,
+    count(CASE WHEN se.stat_type = 'five_meter_taken_miss' THEN 1 END) AS five_meter_taken_miss,
+    count(CASE WHEN se.stat_type = 'ejection_shot_made' THEN 1 END) AS ejection_shot_made,
+    count(CASE WHEN se.stat_type = 'ejection_shot_miss' THEN 1 END) AS ejection_shot_miss,
+    count(CASE WHEN se.stat_type = 'direct_shot_made' THEN 1 END) AS direct_shot_made,
+    count(CASE WHEN se.stat_type = 'direct_shot_miss' THEN 1 END) AS direct_shot_miss,
+    count(CASE WHEN se.stat_type = 'earned_exclusion' THEN 1 END) AS ex_five_meter,
+    count(CASE WHEN se.stat_type = 'earned_five_meter' THEN 1 END) AS earned_five_meter,
+    count(CASE WHEN se.stat_type = 'off_turnover' THEN 1 END) AS off_turnover,
+    -- FIX: Include five_on_six_save in total saves
+    count(CASE WHEN se.stat_type IN ('save', 'five_on_six_save') THEN 1 END) AS saves,
+    count(CASE WHEN se.stat_type = 'goal_against' THEN 1 END) AS goals_against,
+    count(CASE WHEN se.stat_type = 'five_meter_against' THEN 1 END) AS five_meter_against,
+    count(CASE WHEN se.stat_type = 'five_meter_save' THEN 1 END) AS five_meter_save,
+    count(CASE WHEN se.stat_type = 'five_meter_goal_against' THEN 1 END) AS five_meter_goal_against,
+    count(CASE WHEN se.stat_type = 'five_meter_miss' THEN 1 END) AS five_meter_miss,
+    count(CASE WHEN se.stat_type = 'five_on_six_save' THEN 1 END) AS five_on_six_save,
+    count(CASE WHEN se.stat_type = 'five_on_six_goal_against' THEN 1 END) AS five_on_six_goal_against,
+    count(CASE WHEN se.stat_type = 'five_on_six_field_block' THEN 1 END) AS five_on_six_blocks,
+    count(CASE WHEN se.stat_type = 'five_on_six_steal' THEN 1 END) AS five_on_six_steals,
+    count(CASE WHEN se.stat_type = 'major_foul_against' THEN 1 END) AS major_foul_against,
+    count(CASE WHEN se.stat_type = 'goalie_ex_five_meter' THEN 1 END) AS goalie_ex_five_meter
+FROM players p
+LEFT JOIN stat_events se ON p.id = se.player_id
+GROUP BY p.id, se.game_id, p.team_id, p.jersey_number, p.first_name, p.last_name, p.is_goalie;
+
+-- Update vw_player_season_totals view
+CREATE OR REPLACE VIEW public.vw_player_season_totals AS
+SELECT p.id AS player_id,
+    p.team_id,
+    count(DISTINCT se.game_id) AS games_played,
+    count(CASE WHEN se.stat_type = ANY (ARRAY['goal','ejection_shot_made','five_meter_taken_made','direct_shot_made']) THEN 1 END) AS goals,
+    round(count(CASE WHEN se.stat_type = ANY (ARRAY['goal','ejection_shot_made','five_meter_taken_made','direct_shot_made']) THEN 1 END)::numeric / NULLIF(count(DISTINCT se.game_id), 0)::numeric, 2) AS goals_pg,
+    count(CASE WHEN se.stat_type = 'assist' THEN 1 END) AS assists,
+    round(count(CASE WHEN se.stat_type = 'assist' THEN 1 END)::numeric / NULLIF(count(DISTINCT se.game_id), 0)::numeric, 2) AS assists_pg,
+    count(CASE WHEN se.stat_type = ANY (ARRAY['steal','five_on_six_steal']) THEN 1 END) AS steals,
+    round(count(CASE WHEN se.stat_type = ANY (ARRAY['steal','five_on_six_steal']) THEN 1 END)::numeric / NULLIF(count(DISTINCT se.game_id), 0)::numeric, 2) AS steals_pg,
+    count(CASE WHEN se.stat_type = ANY (ARRAY['field_block','five_on_six_field_block']) THEN 1 END) AS blocks,
+    count(CASE WHEN se.stat_type = 'turnover' THEN 1 END) AS turnovers,
+    count(CASE WHEN se.stat_type = 'sprint_won' THEN 1 END) AS sprint_won,
+    count(CASE WHEN se.stat_type = 'sprint_lost' THEN 1 END) AS sprint_lost,
+    count(CASE WHEN se.stat_type = 'shot_on_goal' THEN 1 END) AS shot_on_goal,
+    count(CASE WHEN se.stat_type = ANY (ARRAY['shot_miss','direct_shot_miss','ejection_shot_miss']) THEN 1 END) AS shot_miss,
+    count(CASE WHEN se.stat_type = ANY (ARRAY['shot_miss','direct_shot_miss','ejection_shot_miss']) AND (se.value ->> 'shot_detail') = 'post_bar' THEN 1 END) AS post_bar,
+    count(CASE WHEN se.stat_type = 'five_meter_taken_made' THEN 1 END) AS five_meter_taken_made,
+    count(CASE WHEN se.stat_type = 'five_meter_taken_miss' THEN 1 END) AS five_meter_taken_miss,
+    count(CASE WHEN se.stat_type = 'ejection_shot_made' THEN 1 END) AS ejection_shot_made,
+    count(CASE WHEN se.stat_type = 'ejection_shot_miss' THEN 1 END) AS ejection_shot_miss,
+    count(CASE WHEN se.stat_type = 'direct_shot_made' THEN 1 END) AS direct_shot_made,
+    count(CASE WHEN se.stat_type = 'direct_shot_miss' THEN 1 END) AS direct_shot_miss,
+    count(CASE WHEN se.stat_type = 'earned_exclusion' THEN 1 END) AS ex_drawn,
+    count(CASE WHEN se.stat_type = 'earned_five_meter' THEN 1 END) AS five_meter_drawn,
+    count(CASE WHEN se.stat_type = 'off_turnover' THEN 1 END) AS off_turnover,
+    -- FIX: Include five_on_six_save in total saves
+    count(CASE WHEN se.stat_type IN ('save', 'five_on_six_save') THEN 1 END) AS saves,
+    round(count(CASE WHEN se.stat_type IN ('save', 'five_on_six_save') THEN 1 END)::numeric / NULLIF(count(DISTINCT se.game_id), 0)::numeric, 2) AS saves_pg,
+    count(CASE WHEN se.stat_type = 'goal_against' THEN 1 END) AS goals_against,
+    count(CASE WHEN se.stat_type = 'five_meter_against' THEN 1 END) AS five_meter_against,
+    count(CASE WHEN se.stat_type = 'five_meter_save' THEN 1 END) AS five_meter_save,
+    count(CASE WHEN se.stat_type = 'five_meter_goal_against' THEN 1 END) AS five_meter_goal_against,
+    count(CASE WHEN se.stat_type = 'five_meter_miss' THEN 1 END) AS five_meter_miss,
+    count(CASE WHEN se.stat_type = 'five_on_six_save' THEN 1 END) AS five_on_six_save,
+    count(CASE WHEN se.stat_type = 'five_on_six_goal_against' THEN 1 END) AS five_on_six_goal_against,
+    count(CASE WHEN se.stat_type = 'five_on_six_field_block' THEN 1 END) AS five_on_six_blocks,
+    count(CASE WHEN se.stat_type = 'major_foul_against' THEN 1 END) AS major_foul_against,
+    count(CASE WHEN se.stat_type = 'goalie_ex_five_meter' THEN 1 END) AS goalie_ex_five_meter
+FROM players p
+LEFT JOIN stat_events se ON p.id = se.player_id
+GROUP BY p.id, p.team_id;

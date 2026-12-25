@@ -1,0 +1,98 @@
+-- Update vw_player_game_stats to count all goal types in goals column
+CREATE OR REPLACE VIEW vw_player_game_stats AS
+SELECT 
+  se.player_id,
+  se.game_id,
+  p.jersey_number,
+  p.first_name,
+  p.last_name,
+  p.is_goalie,
+  -- Count all 4 goal types as goals
+  COUNT(CASE WHEN se.stat_type IN ('goal', 'ejection_shot_made', 'five_meter_taken_made', 'direct_shot_made') THEN 1 END) AS goals,
+  COUNT(CASE WHEN se.stat_type = 'assist' THEN 1 END) AS assists,
+  COUNT(CASE WHEN se.stat_type = 'shot_on_goal' THEN 1 END) AS shot_on_goal,
+  COUNT(CASE WHEN se.stat_type = 'shot_miss' THEN 1 END) AS shot_miss,
+  COUNT(CASE WHEN se.stat_type = 'post_bar' THEN 1 END) AS post_bar,
+  COUNT(CASE WHEN se.stat_type = 'steal' THEN 1 END) AS steals,
+  COUNT(CASE WHEN se.stat_type = 'turnover' THEN 1 END) AS turnovers,
+  COUNT(CASE WHEN se.stat_type = 'off_turnover' THEN 1 END) AS off_turnover,
+  COUNT(CASE WHEN se.stat_type = 'field_block' THEN 1 END) AS blocks,
+  COUNT(CASE WHEN se.stat_type IN ('major_foul_against', 'goalie_ex_five_meter') THEN 1 END) AS ex_five_meter,
+  COUNT(CASE WHEN se.stat_type IN ('earned_five_meter', 'five_meter_against') THEN 1 END) AS earned_five_meter,
+  COUNT(CASE WHEN se.stat_type = 'major_foul_against' THEN 1 END) AS major_foul_against,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_taken_made' THEN 1 END) AS five_meter_taken_made,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_taken_miss' THEN 1 END) AS five_meter_taken_miss,
+  COUNT(CASE WHEN se.stat_type = 'ejection_shot_made' THEN 1 END) AS ejection_shot_made,
+  COUNT(CASE WHEN se.stat_type = 'ejection_shot_miss' THEN 1 END) AS ejection_shot_miss,
+  COUNT(CASE WHEN se.stat_type = 'sprint_won' THEN 1 END) AS sprint_won,
+  COUNT(CASE WHEN se.stat_type = 'sprint_lost' THEN 1 END) AS sprint_lost,
+  COUNT(CASE WHEN se.stat_type = 'five_on_six_field_block' THEN 1 END) AS five_on_six_blocks,
+  COUNT(CASE WHEN se.stat_type = 'five_on_six_steal' THEN 1 END) AS five_on_six_steals,
+  COUNT(CASE WHEN se.stat_type = 'save' THEN 1 END) AS saves,
+  COUNT(CASE WHEN se.stat_type = 'goal_against' THEN 1 END) AS goals_against,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_save' THEN 1 END) AS five_meter_save,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_against' THEN 1 END) AS five_meter_against,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_goal_against' THEN 1 END) AS five_meter_goal_against,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_miss' THEN 1 END) AS five_meter_miss,
+  COUNT(CASE WHEN se.stat_type = 'goalie_ex_five_meter' THEN 1 END) AS goalie_ex_five_meter
+FROM stat_events se
+JOIN players p ON se.player_id = p.id
+GROUP BY se.player_id, se.game_id, p.jersey_number, p.first_name, p.last_name, p.is_goalie;
+
+-- Update vw_player_season_totals to count all goal types
+CREATE OR REPLACE VIEW vw_player_season_totals AS
+SELECT 
+  se.player_id,
+  p.team_id,
+  COUNT(DISTINCT se.game_id) AS games_played,
+  -- Count all 4 goal types as goals
+  COUNT(CASE WHEN se.stat_type IN ('goal', 'ejection_shot_made', 'five_meter_taken_made', 'direct_shot_made') THEN 1 END) AS goals,
+  COUNT(CASE WHEN se.stat_type = 'assist' THEN 1 END) AS assists,
+  COUNT(CASE WHEN se.stat_type = 'steal' THEN 1 END) AS steals,
+  COUNT(CASE WHEN se.stat_type = 'turnover' THEN 1 END) AS turnovers,
+  COUNT(CASE WHEN se.stat_type = 'field_block' THEN 1 END) AS blocks,
+  COUNT(CASE WHEN se.stat_type = 'save' THEN 1 END) AS saves,
+  COUNT(CASE WHEN se.stat_type = 'goal_against' THEN 1 END) AS goals_against,
+  COUNT(CASE WHEN se.stat_type = 'shot_on_goal' THEN 1 END) AS shot_on_goal,
+  COUNT(CASE WHEN se.stat_type = 'shot_miss' THEN 1 END) AS shot_miss,
+  COUNT(CASE WHEN se.stat_type = 'post_bar' THEN 1 END) AS post_bar,
+  COUNT(CASE WHEN se.stat_type = 'off_turnover' THEN 1 END) AS off_turnover,
+  COUNT(CASE WHEN se.stat_type = 'earned_exclusion' THEN 1 END) AS ex_drawn,
+  COUNT(CASE WHEN se.stat_type = 'major_foul_against' THEN 1 END) AS ex_against,
+  COUNT(CASE WHEN se.stat_type = 'earned_five_meter' THEN 1 END) AS five_meter_drawn,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_taken_made' THEN 1 END) AS five_meter_taken_made,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_taken_miss' THEN 1 END) AS five_meter_taken_miss,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_save' THEN 1 END) AS five_meter_save,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_goal_against' THEN 1 END) AS five_meter_goal_against,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_miss' THEN 1 END) AS five_meter_miss,
+  COUNT(CASE WHEN se.stat_type = 'five_meter_against' THEN 1 END) AS five_meter_against,
+  COUNT(CASE WHEN se.stat_type = 'sprint_won' THEN 1 END) AS sprint_won,
+  COUNT(CASE WHEN se.stat_type = 'sprint_lost' THEN 1 END) AS sprint_lost,
+  COUNT(CASE WHEN se.stat_type = 'ejection_shot_made' THEN 1 END) AS ejection_shot_made,
+  COUNT(CASE WHEN se.stat_type = 'ejection_shot_miss' THEN 1 END) AS ejection_shot_miss,
+  COUNT(CASE WHEN se.stat_type = 'direct_shot_made' THEN 1 END) AS direct_shot_made,
+  COUNT(CASE WHEN se.stat_type = 'direct_shot_miss' THEN 1 END) AS direct_shot_miss,
+  -- Calculate per-game averages (use all 4 goal types)
+  CASE 
+    WHEN COUNT(DISTINCT se.game_id) > 0 
+    THEN ROUND(COUNT(CASE WHEN se.stat_type IN ('goal', 'ejection_shot_made', 'five_meter_taken_made', 'direct_shot_made') THEN 1 END)::NUMERIC / COUNT(DISTINCT se.game_id), 2)
+    ELSE 0
+  END AS goals_pg,
+  CASE 
+    WHEN COUNT(DISTINCT se.game_id) > 0 
+    THEN ROUND(COUNT(CASE WHEN se.stat_type = 'assist' THEN 1 END)::NUMERIC / COUNT(DISTINCT se.game_id), 2)
+    ELSE 0
+  END AS assists_pg,
+  CASE 
+    WHEN COUNT(DISTINCT se.game_id) > 0 
+    THEN ROUND(COUNT(CASE WHEN se.stat_type = 'steal' THEN 1 END)::NUMERIC / COUNT(DISTINCT se.game_id), 2)
+    ELSE 0
+  END AS steals_pg,
+  CASE 
+    WHEN COUNT(DISTINCT se.game_id) > 0 
+    THEN ROUND(COUNT(CASE WHEN se.stat_type = 'save' THEN 1 END)::NUMERIC / COUNT(DISTINCT se.game_id), 2)
+    ELSE 0
+  END AS saves_pg
+FROM stat_events se
+JOIN players p ON se.player_id = p.id
+GROUP BY se.player_id, p.team_id;

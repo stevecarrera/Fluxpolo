@@ -1,0 +1,34 @@
+project_id = "your-project-ref"
+
+[functions.generate-game-pdf]
+verify_jwt = true
+
+[functions.generate-season-pdf]
+verify_jwt = true
+
+[functions.pdf-redirect]
+verify_jwt = false
+
+[functions.get-landing-stats]
+verify_jwt = false
+
+[functions.sitemap]
+verify_jwt = false
+
+[functions.generate-seo-post]
+verify_jwt = true
+
+[functions.generate-and-publish-seo-post]
+verify_jwt = false
+
+[functions.generate-game-summary]
+verify_jwt = false
+
+[functions.send-password-reset]
+verify_jwt = false
+
+[functions.send-welcome-email]
+verify_jwt = false
+
+[functions.send-invite-email]
+verify_jwt = true
