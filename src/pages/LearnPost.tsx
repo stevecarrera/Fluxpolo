@@ -30,7 +30,7 @@ interface SeoPost {
 const LearnPost = () => {
   const { slug } = useParams<{ slug: string }>();
 
-  const { data: post, isLoading } = useQuery({
+  const { data, isSuccess, isError } = useQuery({
     queryKey: ['seo-post', slug],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -50,13 +50,21 @@ const LearnPost = () => {
     initialDataUpdatedAt: 0,
   });
 
+  // A background refresh that comes back empty must not drop a guide the prebuilt page already shows.
+  const post = data ?? getPrerenderedArticle(slug) ?? null;
+  // Only a finished, successful lookup that found nothing, or a missing slug, means the guide does not exist.
+  // While loading, or when the lookup failed, the page stays indexable.
+  const notFound = !post && (!slug || isSuccess);
+  // A failed lookup with nothing to show is a finished state, so the visitor does not wait on the skeleton.
+  const lookupFailed = !post && !notFound && isError;
+
   const description = post ? resolveDescription(post.description, post.content_html) : undefined;
 
   useDocumentHead({
     title: post ? `${post.title} | FluxPolo` : 'Loading... | FluxPolo',
     description: description || undefined,
     canonicalUrl: post ? buildCanonicalUrl(`/learn/${post.slug}`) : undefined,
-    robots: post ? 'index, follow' : 'noindex, nofollow',
+    robots: notFound ? 'noindex, nofollow' : 'index, follow',
     ogType: post ? 'article' : 'website',
     jsonLd: post
       ? buildJsonLdGraph([
@@ -72,7 +80,7 @@ const LearnPost = () => {
       : undefined,
   });
 
-  if (!isLoading && !post) {
+  if (notFound || lookupFailed) {
     return (
       <ArticleLayout showCta={false}>
         <ArticleNotFound />
@@ -82,15 +90,15 @@ const LearnPost = () => {
 
   return (
     <ArticleLayout>
-      {isLoading ? (
-        <ArticleSkeleton />
-      ) : post ? (
+      {post ? (
         <ArticleContent 
           title={post.title}
           publishedAt={post.published_at}
           contentHtml={post.content_html}
         />
-      ) : null}
+      ) : (
+        <ArticleSkeleton />
+      )}
     </ArticleLayout>
   );
 };
