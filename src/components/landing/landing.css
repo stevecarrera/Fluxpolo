@@ -20,26 +20,6 @@
 .fp-landing .mono{font-family:var(--fp-mono);text-transform:uppercase;letter-spacing:.14em;font-weight:500}
 
 /* ---------- NAV ---------- */
-/* Landing-only follow gate. Radix supplies focus trapping and background isolation. */
-.fp-landing .x-follow-overlay{position:fixed;inset:0;z-index:100;background:rgba(11,11,11,.72);animation:fp-follow-fade .22s ease-out}
-@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
-  .fp-landing .x-follow-overlay{background:rgba(11,11,11,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-}
-.fp-landing .x-follow-card{position:fixed;z-index:101;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100% - 48px - env(safe-area-inset-left) - env(safe-area-inset-right));max-width:440px;max-height:calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--fp-bone);border:1.5px solid var(--fp-ink);border-radius:18px;padding:32px;box-shadow:0 24px 80px rgba(11,11,11,.25);animation:fp-follow-fade .22s ease-out}
-.fp-landing .x-follow-logo{height:32px;width:auto}
-.fp-landing .x-follow-accent{height:4px;width:32px;background:var(--fp-red);margin-top:28px;margin-bottom:20px}
-.fp-landing .x-follow-title{font-family:var(--fp-display);font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
-.fp-landing .x-follow-description{font-size:17px;line-height:1.5;color:var(--fp-muted);margin-top:16px}
-.fp-landing .x-follow-actions{display:flex;flex-direction:column;gap:12px;margin-top:28px}
-.fp-landing .btn.x-follow-button{width:100%;height:auto;min-height:58px;padding:14px 16px;justify-content:center;border-radius:10px;font-size:12px;letter-spacing:.025em;text-transform:none;line-height:1.5;cursor:pointer;flex:none;text-align:center}
-.fp-landing .x-follow-button:disabled{opacity:.4;cursor:not-allowed}
-.fp-landing .x-follow-button.is-done{box-shadow:inset 0 -3px 0 var(--fp-red)}
-.fp-landing .x-follow-button:focus-visible{outline:3px solid var(--fp-red);outline-offset:4px}
-@keyframes fp-follow-fade{from{opacity:0}to{opacity:1}}
-@media (max-width:400px){.fp-landing .x-follow-card{padding:24px}.fp-landing .x-follow-title{font-size:28px}}
-@media (prefers-reduced-motion:reduce){.fp-landing .x-follow-overlay,.fp-landing .x-follow-card{animation:none}}
-
-
 /* The top nav is styled in src/components/site/site.css (.site-nav). */
 
 /* ---------- HERO ---------- */

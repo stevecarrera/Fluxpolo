@@ -2,7 +2,6 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Landing from "./Landing";
-import { STORAGE_KEY } from "@/lib/xFollowGate";
 import { CONTACT_EMAIL, CONTACT_GMAIL_URL, CONTACT_MAILTO } from "@/lib/contact";
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
@@ -20,35 +19,19 @@ const renderLanding = (path = "/") => {
   return render(<MemoryRouter initialEntries={[path]}><Landing /></MemoryRouter>);
 };
 
-describe("Landing follow gate", () => {
-  it("is absent for a direct visit", () => {
-    renderLanding();
+describe("Landing has no follow dialog", () => {
+  it.each(["/", "/?ref=x", "/?ref=X", "/?ref=x#features"])("shows no follow dialog on %s", (path) => {
+    renderLanding(path);
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
-  it("is present for ?ref=x", () => {
-    renderLanding("/?ref=x");
-    expect(screen.getByRole("dialog", { name: "Follow on X to continue." })).toBeInTheDocument();
-  });
-  it("does not return after unlocking, including a remount", () => {
-    const { unmount, rerender } = renderLanding("/?ref=x");
-    const link = screen.getByRole("link", { name: "1. Follow @stevecarrera on X" });
-    link.addEventListener("click", (event) => event.preventDefault(), { once: true });
-    fireEvent.click(link);
-    fireEvent.click(screen.getByRole("button", { name: "2. I followed, open the site" }));
-    rerender(<MemoryRouter><Landing /></MemoryRouter>);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    unmount();
-    renderLanding("/?ref=x");
-    expect(localStorage.getItem(STORAGE_KEY)).toBe("1");
+  it("shows no follow dialog when document.referrer is https://t.co/abc", () => {
+    Object.defineProperty(document, "referrer", { configurable: true, value: "https://t.co/abc" });
+    renderLanding("/");
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
-  it("handles denied access to the localStorage property", () => {
-    vi.spyOn(window, "localStorage", "get").mockImplementation(() => { throw new Error("Denied"); });
-    renderLanding("/?ref=x");
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-  it.each(["/app", "/app/stats", "/app/settings", "/app/auth"])("does not mount Landing or its gate on %s", (path) => {
+  it.each(["/app", "/app/stats", "/app/settings", "/app/auth"])("does not mount Landing on %s", (path) => {
     window.history.replaceState({}, "", `${path}?ref=x`);
     render(
       <MemoryRouter initialEntries={[`${path}?ref=x`]}>
@@ -133,10 +116,6 @@ describe("Landing scrolls to the section in the address", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     renderLanding("/#error=access_denied&error_description=Denied");
     expect(scrollIntoView).not.toHaveBeenCalled();
-  });
-  it("still shows the follow gate when arriving with a section hash", () => {
-    renderLanding("/?ref=x#features");
-    expect(screen.getByRole("dialog", { name: "Follow on X to continue." })).toBeInTheDocument();
   });
 });
 

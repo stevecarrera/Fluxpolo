@@ -1,9 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import DeviceShowcase from "@/components/landing/DeviceShowcase";
-import XFollowGate from "@/components/landing/XFollowGate";
-import { shouldShowXFollowGate } from "@/lib/xFollowGate";
 import { ContactSteveButton } from "@/components/site/ContactSteve";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -53,11 +51,6 @@ const PROOF = ["24 College Programs", "70+ Teams", "400+ Tracked Games", "iPad +
 export default function Landing() {
   const { user } = useAuth();
   const { hash, key } = useLocation();
-  const [showXFollowGate, setShowXFollowGate] = useState(() => {
-    let storage: Storage | undefined;
-    try { storage = window.localStorage; } catch { /* Private browsing can deny access. */ }
-    return shouldShowXFollowGate({ search: window.location.search, referrer: document.referrer, storage });
-  });
 
   // Forward OAuth errors to auth page where error handling lives
   useEffect(() => {
@@ -83,7 +76,6 @@ export default function Landing() {
 
   return (
     <div className="fp-landing">
-      {showXFollowGate && <XFollowGate onUnlock={() => setShowXFollowGate(false)} />}
       <SiteHeader />
 
       {user && (
