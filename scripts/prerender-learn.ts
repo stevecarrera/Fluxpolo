@@ -6,7 +6,14 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { loadEnv, type Plugin } from "vite";
-import { renderArticleBody, renderGuidesIndexBody, renderPrerenderedHtml } from "../src/lib/prerenderHtml";
+import { renderArticleBody, renderGuidesIndexBody, renderPrerenderedHtml, renderStatsSheetBody } from "../src/lib/prerenderHtml";
+import {
+  STATS_SHEET_DESCRIPTION,
+  STATS_SHEET_H1,
+  STATS_SHEET_PATH,
+  STATS_SHEET_TITLE,
+  statsSheetBreadcrumbItems,
+} from "../src/lib/statsSheetContent";
 import { SANITIZE_CONFIG } from "../src/lib/sanitizeConfig";
 import { buildSitemapXml } from "../src/lib/sitemapXml";
 import {
@@ -19,6 +26,7 @@ import {
   buildCanonicalUrl,
   buildCollectionPageJsonLd,
   buildJsonLdGraph,
+  buildWebPageJsonLd,
   guidesBreadcrumbItems,
   resolveDescription,
 } from "../src/lib/seoSchema";
@@ -79,6 +87,29 @@ async function findLogoSrc(outDir: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+// The printable stats sheet page has fixed content, so it needs no backend and is written on its own:
+// it still appears when the guides cannot be fetched, and a failure here never stops the guides.
+async function prerenderStatsSheet(outDir: string): Promise<void> {
+  const template = await readFile(path.join(outDir, "index.html"), "utf8");
+  const html = renderPrerenderedHtml(template, {
+    title: STATS_SHEET_TITLE,
+    description: STATS_SHEET_DESCRIPTION,
+    canonicalUrl: buildCanonicalUrl(STATS_SHEET_PATH),
+    ogType: "website",
+    jsonLd: buildJsonLdGraph([
+      buildWebPageJsonLd({ name: STATS_SHEET_H1, description: STATS_SHEET_DESCRIPTION, path: STATS_SHEET_PATH }),
+      buildBreadcrumbJsonLd(statsSheetBreadcrumbItems()),
+    ]),
+    bodyHtml: renderStatsSheetBody({ logoSrc: await findLogoSrc(outDir) }),
+  });
+  if (!html) throw new Error("built index.html has an unexpected shape");
+  const route = STATS_SHEET_PATH.replace(/^\/+/, "");
+  await mkdir(path.join(outDir, route), { recursive: true });
+  await writeFile(path.join(outDir, `${route}.html`), html, "utf8");
+  await writeFile(path.join(outDir, route, "index.html"), html, "utf8");
+  console.log("[prerender-learn] wrote the printable stats sheet page");
 }
 
 async function prerender(outDir: string, supabaseUrl: string | undefined, anonKey: string | undefined): Promise<void> {
@@ -179,6 +210,12 @@ export function prerenderLearn(): Plugin {
       env = loadEnv(config.mode, config.root, "VITE_");
     },
     async closeBundle() {
+      try {
+        await prerenderStatsSheet(outDir);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        console.warn(`[prerender-learn] skipped the printable stats sheet page, the build continues: ${reason}`);
+      }
       try {
         await prerender(outDir, env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY);
       } catch (error) {

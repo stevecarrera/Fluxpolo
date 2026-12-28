@@ -145,7 +145,7 @@ describe("Landing Contact Steve", () => {
     const footer = container.querySelector("footer.fp-foot")!;
     expect(footer).toHaveTextContent("\u00a9 2026 FluxPolo. Built by Coach Steve Carrera, for water polo coaches.");
     expect(Array.from(footer.querySelectorAll("a")).map((a) => a.textContent)).toEqual([
-      "Privacy Policy", "Terms of Service", "Coaching Guides",
+      "Privacy Policy", "Terms of Service", "Coaching Guides", "Stats Sheet",
     ]);
   });
 });
