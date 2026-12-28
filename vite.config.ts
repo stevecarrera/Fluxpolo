@@ -62,7 +62,7 @@ export default defineConfig(({ mode }) => ({
           { url: "/", revision: null },
         ],
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api\//, /^\/auth\//, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/auth\//, /^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/downloads\//],
         // Prerendered guide pages are for crawlers and first visits; the app shell covers them offline.
         globIgnores: ["**/node_modules/**/*", "learn.html", "learn/**"],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5MB

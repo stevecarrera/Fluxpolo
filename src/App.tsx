@@ -29,6 +29,7 @@ import UserGuide from "./pages/UserGuide";
 import PdfRedirect from "./pages/PdfRedirect";
 import Learn from "./pages/Learn";
 import LearnPost from "./pages/LearnPost";
+import PrintableStatsSheet from "./pages/PrintableStatsSheet";
 
 
 const queryClient = new QueryClient();
@@ -225,6 +226,7 @@ const App = () => {
                 <Route path="/guide" element={<UserGuide />} />
                 <Route path="/learn" element={<Learn />} />
                 <Route path="/learn/:slug" element={<LearnPost />} />
+                <Route path="/printable-water-polo-stats-sheet" element={<PrintableStatsSheet />} />
                 <Route path="/pdf/:shortCode" element={<PdfRedirect />} />
                 <Route
                   path="/app/admin"

@@ -18,6 +18,8 @@ import {
   GUIDES_EMPTY,
   GUIDES_INTRO,
   GUIDES_KICKER,
+  GUIDES_SHEET_LINK_HREF,
+  GUIDES_SHEET_LINK_LABEL,
   LOGO_ALT,
   LOGO_HEIGHT,
   LOGO_WIDTH,
@@ -33,6 +35,48 @@ import {
   formatGuideDate,
   prepareArticleHtml,
 } from "./siteContent";
+import {
+  SHEET_ABBREVIATIONS,
+  SHEET_CTA_BODY,
+  SHEET_CTA_BUTTON_HREF,
+  SHEET_CTA_BUTTON_LABEL,
+  SHEET_CTA_KICKER,
+  SHEET_CTA_TITLE,
+  SHEET_EXCLUSION_COLUMNS,
+  SHEET_EXCLUSION_LABEL,
+  SHEET_EXCLUSION_LOGS,
+  SHEET_EXCLUSION_ROWS,
+  SHEET_FIELD_COLUMNS,
+  SHEET_FIELD_LABEL,
+  SHEET_FIELD_NUMBERS,
+  SHEET_FOOTER,
+  SHEET_GOALIE_COLUMNS,
+  SHEET_GOALIE_LABEL,
+  SHEET_GOALIE_NUMBERS,
+  SHEET_GOALS_COLUMNS,
+  SHEET_GOALS_LABEL,
+  SHEET_GOALS_ROWS,
+  SHEET_LEGEND_TITLE,
+  SHEET_META_FIELDS,
+  SHEET_PREVIEW_LABEL,
+  SHEET_PREVIEW_TITLE,
+  SHEET_SCORE_COLUMNS,
+  SHEET_SCORE_LABEL,
+  SHEET_SCORE_TEAMS,
+  SHEET_TYPE_CODES,
+  SHEET_TYPE_CODES_LABEL,
+  SHEET_VS,
+  STATS_SHEET_H1,
+  STATS_SHEET_INTRO,
+  STATS_SHEET_KICKER,
+  STATS_SHEET_PDF_HREF,
+  STATS_SHEET_PDF_LABEL,
+  STATS_SHEET_PDF_NAME,
+  STATS_SHEET_XLSX_HREF,
+  STATS_SHEET_XLSX_LABEL,
+  STATS_SHEET_XLSX_NAME,
+  type SheetCode,
+} from "./statsSheetContent";
 
 export interface PrerenderPage {
   title: string;
@@ -186,7 +230,7 @@ export function renderArticleCta(): string {
   );
 }
 
-function shell(kind: "guides" | "article", main: string, options: SiteShellOptions): string {
+function shell(kind: "guides" | "article" | "stats-sheet", main: string, options: SiteShellOptions): string {
   return `<div class="fp-site" data-fp-prerendered="${kind}">${renderSiteHeader(options)}${main}${renderSiteFooter(options)}</div>`;
 }
 
@@ -231,8 +275,80 @@ export function renderGuidesIndexBody(
     `<main class="guides-main"><section class="page-head">` +
       `<div class="k mono"><span class="sq"></span>${escapeHtml(GUIDES_KICKER)}</div>` +
       `<h1>${escapeHtml(GUIDES_TITLE)}</h1>` +
-      `<p class="intro">${escapeHtml(GUIDES_INTRO)}</p></section>` +
+      `<p class="intro">${escapeHtml(GUIDES_INTRO)}</p>` +
+      `<a class="head-link mono" href="${GUIDES_SHEET_LINK_HREF}">${escapeHtml(GUIDES_SHEET_LINK_LABEL)} <span>${ARROW_RIGHT}</span></a>` +
+      `</section>` +
       `<section class="guide-section" aria-label="All guides">${list}</section></main>`,
+    options,
+  );
+}
+
+const repeat = (count: number, html: string) => Array.from({ length: count }, () => html).join("");
+const blankCells = (count: number) => Array.from({ length: count }, () => "");
+
+function sheetLabel(label: string): string {
+  return `<div class="sheet-label">${escapeHtml(label)}</div>`;
+}
+
+/** firstCells holds the first cell of each row: a cap number, a team, or "" for a blank row. */
+function sheetTable(kind: string, columns: string[], firstCells: string[]): string {
+  const head = columns.map((column) => `<th scope="col">${escapeHtml(column)}</th>`).join("");
+  const body = firstCells
+    .map((first) => `<tr><td>${escapeHtml(first)}</td>${repeat(columns.length - 1, "<td></td>")}</tr>`)
+    .join("");
+  return `<table class="sheet-table ${kind}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function sheetCodeList(codes: SheetCode[]): string {
+  return `<ul>${codes.map((item) => `<li><b>${escapeHtml(item.code)}:</b> ${escapeHtml(item.meaning)}</li>`).join("")}</ul>`;
+}
+
+/** Printable stats sheet page body, same markup as the StatsSheet component. */
+export function renderStatsSheetBody(options: SiteShellOptions = {}): string {
+  const meta = SHEET_META_FIELDS.map(
+    (field) => `<div class="sheet-field"><span>${escapeHtml(field)}</span><i></i></div>`,
+  ).join("");
+  return shell(
+    "stats-sheet",
+    `<main class="sheet-main"><section class="page-head">` +
+      `<div class="k mono"><span class="sq"></span>${escapeHtml(STATS_SHEET_KICKER)}</div>` +
+      `<h1>${escapeHtml(STATS_SHEET_H1)}</h1>` +
+      `<p class="intro">${escapeHtml(STATS_SHEET_INTRO)}</p>` +
+      `<div class="sheet-actions">` +
+      `<a class="btn primary" href="${STATS_SHEET_PDF_HREF}" download="${STATS_SHEET_PDF_NAME}">${escapeHtml(STATS_SHEET_PDF_LABEL)}</a>` +
+      `<a class="btn secondary" href="${escapeHtml(STATS_SHEET_XLSX_HREF)}" download="${escapeHtml(STATS_SHEET_XLSX_NAME)}">${escapeHtml(STATS_SHEET_XLSX_LABEL)}</a>` +
+      `</div></section>` +
+      `<section class="sheet-section" aria-labelledby="fp-sheet-preview-title">` +
+      `<h2 id="fp-sheet-preview-title">${escapeHtml(SHEET_PREVIEW_TITLE)}</h2>` +
+      `<div class="sheet-scroll" role="region" aria-label="${escapeHtml(SHEET_PREVIEW_LABEL)}" tabindex="0"><div class="sheet-paper">` +
+      `<div class="sheet-bar"><div class="sheet-vs"><i></i><span>${escapeHtml(SHEET_VS)}</span><i></i></div>` +
+      `<div class="sheet-meta">${meta}</div></div>` +
+      `<div class="sheet-halves"><div class="sheet-half">` +
+      sheetLabel(SHEET_FIELD_LABEL) +
+      sheetTable("sheet-players", SHEET_FIELD_COLUMNS, SHEET_FIELD_NUMBERS) +
+      sheetLabel(SHEET_GOALIE_LABEL) +
+      sheetTable("sheet-players", SHEET_GOALIE_COLUMNS, SHEET_GOALIE_NUMBERS) +
+      sheetLabel(SHEET_EXCLUSION_LABEL) +
+      `<div class="sheet-pair">${repeat(SHEET_EXCLUSION_LOGS, sheetTable("sheet-log", SHEET_EXCLUSION_COLUMNS, blankCells(SHEET_EXCLUSION_ROWS)))}</div>` +
+      sheetLabel(SHEET_SCORE_LABEL) +
+      sheetTable("sheet-score", SHEET_SCORE_COLUMNS, SHEET_SCORE_TEAMS) +
+      `</div><div class="sheet-half">` +
+      sheetLabel(SHEET_GOALS_LABEL) +
+      sheetTable("sheet-goals", SHEET_GOALS_COLUMNS, blankCells(SHEET_GOALS_ROWS)) +
+      `</div></div>` +
+      `<div class="sheet-foot">${escapeHtml(SHEET_FOOTER)}</div>` +
+      `</div></div></section>` +
+      `<section class="sheet-section sheet-explain" aria-labelledby="fp-sheet-legend-title">` +
+      `<h2 id="fp-sheet-legend-title">${escapeHtml(SHEET_LEGEND_TITLE)}</h2>` +
+      `<div class="sheet-defs"><div class="sheet-def wide">${sheetCodeList(SHEET_ABBREVIATIONS)}</div>` +
+      `<div class="sheet-def"><h3 class="mono">${escapeHtml(SHEET_TYPE_CODES_LABEL)}</h3>${sheetCodeList(SHEET_TYPE_CODES)}</div></div>` +
+      `</section>` +
+      `<section class="cta-band" aria-labelledby="fp-sheet-cta-title"><div class="inner">` +
+      `<div class="k mono"><span class="sq"></span>${escapeHtml(SHEET_CTA_KICKER)}</div>` +
+      `<h2 id="fp-sheet-cta-title">${escapeHtml(SHEET_CTA_TITLE)}</h2>` +
+      `<p class="lead">${escapeHtml(SHEET_CTA_BODY)}</p>` +
+      `<div class="ctas"><a class="btn primary" href="${SHEET_CTA_BUTTON_HREF}">${escapeHtml(SHEET_CTA_BUTTON_LABEL)} <span class="arr">${ARROW_RIGHT}</span></a></div>` +
+      `</div></section></main>`,
     options,
   );
 }

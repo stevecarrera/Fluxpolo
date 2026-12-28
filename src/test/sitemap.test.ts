@@ -25,6 +25,7 @@ describe("public/sitemap.xml", () => {
   it("includes the homepage, the guides page and 31 guides", () => {
     expect(locs).toContain("https://fluxpolo.com/");
     expect(locs).toContain("https://fluxpolo.com/learn");
+    expect(locs).toContain("https://fluxpolo.com/printable-water-polo-stats-sheet");
     const posts = locs.filter((loc) => /^https:\/\/fluxpolo\.com\/learn\/[a-z0-9-]+$/.test(loc));
     expect(posts).toHaveLength(31);
   });

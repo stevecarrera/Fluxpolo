@@ -170,6 +170,18 @@ export function buildCollectionPageJsonLd({ name, description, path, posts = [] 
   return node;
 }
 
+/** A plain page of the site, such as a download page. */
+export function buildWebPageJsonLd({ name, description, path }: { name: string; description: string; path: string }): JsonLdNode {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: cleanText(name),
+    description: cleanText(description),
+    url: buildCanonicalUrl(path),
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: `${SITE_URL}/` },
+  };
+}
+
 /** Combines several nodes into one JSON-LD document with a single @context. */
 export function buildJsonLdGraph(nodes: JsonLdNode[]): JsonLdNode {
   return {

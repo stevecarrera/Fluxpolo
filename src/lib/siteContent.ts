@@ -23,10 +23,13 @@ export const FOOTER_LINKS = [
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Service" },
   { href: "/learn", label: "Coaching Guides" },
+  { href: "/printable-water-polo-stats-sheet", label: "Stats Sheet" },
 ];
 
 export const GUIDES_KICKER = "01 \u00a0/\u00a0 Coaching Guides";
 export const GUIDES_INTRO = "Guides, tips, and strategies for water polo coaches.";
+export const GUIDES_SHEET_LINK_LABEL = "Printable Water Polo Stats Sheet";
+export const GUIDES_SHEET_LINK_HREF = "/printable-water-polo-stats-sheet";
 export const GUIDES_EMPTY = "No guides yet. Check back soon.";
 export const READ_GUIDE_LABEL = "Read guide";
 

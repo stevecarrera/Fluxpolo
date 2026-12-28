@@ -70,7 +70,7 @@ const expectShell = (dom: HTMLElement, kind: string) => {
   const footer = dom.querySelector("footer.fp-foot")!;
   expect(footer).toHaveTextContent(FOOTER_COPY);
   expect(Array.from(footer.querySelectorAll(".foot-links a")).map((a) => a.getAttribute("href"))).toEqual([
-    "/privacy", "/terms", "/learn", CONTACT_MAILTO,
+    "/privacy", "/terms", "/learn", "/printable-water-polo-stats-sheet", CONTACT_MAILTO,
   ]);
   expect(dom.querySelectorAll("h1")).toHaveLength(1);
   // Every contact link in the static HTML is a real mailto link to the one shared address.

@@ -1,6 +1,15 @@
 import { Link } from "react-router-dom";
 import { GUIDES_TITLE } from "@/lib/seoSchema";
-import { ARROW_RIGHT, GUIDES_EMPTY, GUIDES_INTRO, GUIDES_KICKER, READ_GUIDE_LABEL, cardNumber } from "@/lib/siteContent";
+import {
+  ARROW_RIGHT,
+  GUIDES_EMPTY,
+  GUIDES_INTRO,
+  GUIDES_KICKER,
+  GUIDES_SHEET_LINK_HREF,
+  GUIDES_SHEET_LINK_LABEL,
+  READ_GUIDE_LABEL,
+  cardNumber,
+} from "@/lib/siteContent";
 import "./site.css";
 
 export interface GuideCard {
@@ -20,6 +29,10 @@ export function GuidesIndex({ posts, isLoading = false }: { posts: GuideCard[]; 
         </div>
         <h1>{GUIDES_TITLE}</h1>
         <p className="intro">{GUIDES_INTRO}</p>
+        <Link className="head-link mono" to={GUIDES_SHEET_LINK_HREF}>
+          {`${GUIDES_SHEET_LINK_LABEL} `}
+          <span>{ARROW_RIGHT}</span>
+        </Link>
       </section>
       <section className="guide-section" aria-label="All guides">
         {isLoading ? (
