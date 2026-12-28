@@ -1,6 +1,7 @@
 // Build-only Vite plugin: writes static HTML for /learn and each published guide,
 // so the title, description, social tags, JSON-LD and article text are in the HTML before JavaScript runs.
 // It fails safe: any error, timeout or empty result skips prerendering and the build still succeeds.
+// Build refresh marker: 2026-12-28 (forces a fresh production build to prerender newly published guides).
 
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
