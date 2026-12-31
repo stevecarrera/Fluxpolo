@@ -304,6 +304,61 @@
 .fp-site .sheet-def li{font-size:16.5px;line-height:1.5;color:#2A2926;padding:9px 0;border-bottom:1px solid rgba(11,11,11,.2);break-inside:avoid}
 .fp-site .sheet-def li b{font-weight:700;color:var(--fp-ink)}
 .fp-site .sheet-main .cta-band{border-top:0}
+.fp-site .sheet-section-intro{max-width:780px;margin:0;color:#2A2926;font-size:17px;line-height:1.5}
+.fp-site .ncaa-sheet-section .sheet-actions{margin-bottom:26px}
+.fp-site .ncaa-sheet-paper{width:1040px;padding:18px 18px 12px}
+.fp-site .ncaa-head{display:grid;grid-template-columns:minmax(0,1fr) 230px minmax(0,1fr);gap:12px;align-items:center}
+.fp-site .ncaa-head-group{display:flex;align-items:flex-end;gap:9px;min-width:0}
+.fp-site .ncaa-field{display:flex;align-items:flex-end;gap:4px;flex:1;min-width:0;font-size:7px;font-weight:700;white-space:nowrap}
+.fp-site .ncaa-field i{display:block;flex:1;min-width:18px;height:12px;border-bottom:1px solid var(--fp-ink)}
+.fp-site .ncaa-title{text-align:center;font-size:12px;font-weight:800;white-space:nowrap}
+.fp-site .ncaa-team-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:10px 0 6px}
+.fp-site .ncaa-team{display:flex;align-items:flex-end;gap:6px;font-size:8px;font-weight:700;white-space:nowrap}
+.fp-site .ncaa-team i{display:block;flex:1;height:12px;border-bottom:1px solid var(--fp-ink)}
+.fp-site .ncaa-team strong{font-size:9px}
+.fp-site .ncaa-rosters{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.fp-site .ncaa-roster-block{min-width:0}
+.fp-site .ncaa-roster-table{font-size:7px}
+.fp-site .ncaa-roster-table th,.fp-site .ncaa-roster-table td{height:12px;padding:0 1px;font-size:6px}
+.fp-site .ncaa-roster-table thead th{font-size:6px;font-weight:700}
+.fp-site .ncaa-roster-table thead tr:first-child th:nth-child(1){width:5%}
+.fp-site .ncaa-roster-table thead tr:first-child th:nth-child(2){width:25%}
+.fp-site .ncaa-roster-table thead tr:first-child th:nth-child(3){width:6%}
+.fp-site .ncaa-roster-table thead tr:first-child th:nth-child(4){width:32%}
+.fp-site .ncaa-roster-table thead tr:first-child th:nth-child(5){width:13%}
+.fp-site .ncaa-roster-table thead tr:first-child th:nth-child(6){width:9%}
+.fp-site .ncaa-roster-table thead tr:first-child th:nth-child(7){width:5%}
+.fp-site .ncaa-cap span{display:block;line-height:1.05}
+.fp-site .ncaa-roster-table tbody td{font-size:7px;font-weight:600}
+.fp-site .ncaa-goalie-divider td{border-bottom:1px dashed var(--fp-ink)}
+.fp-site .ncaa-subrow{display:flex;align-items:center;gap:7px;min-height:14px;font-size:6px;font-weight:700}
+.fp-site .ncaa-subrow > span{width:36%;text-align:right}
+.fp-site .ncaa-boxes{display:flex;flex:1;min-width:0}
+.fp-site .ncaa-box{display:block;flex:1;height:10px;border:1px solid var(--fp-ink);border-left:0}
+.fp-site .ncaa-box:first-child{border-left:1px solid var(--fp-ink)}
+.fp-site .ncaa-box.ncaa-shaded{background:var(--fp-bone2)}
+.fp-site .ncaa-notation{margin-top:5px;font-size:6.5px;line-height:1.35}
+.fp-site .ncaa-notation p{margin:0}
+.fp-site .ncaa-notation-title{font-weight:700}
+.fp-site .ncaa-logs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;align-items:start}
+.fp-site .ncaa-log-block{min-width:0}
+.fp-site .ncaa-log-table{font-size:6px}
+.fp-site .ncaa-log-table th,.fp-site .ncaa-log-table td{height:12px;padding:0 1px;font-size:6px}
+.fp-site .ncaa-log-table thead th{font-size:6px;font-weight:700}
+.fp-site .ncaa-log-table thead th:nth-child(1){width:18%}
+.fp-site .ncaa-log-table thead th:nth-child(2){width:15%}
+.fp-site .ncaa-log-table thead th:nth-child(3){width:18%}
+.fp-site .ncaa-log-table thead th:nth-child(4){width:34%}
+.fp-site .ncaa-log-table thead th:nth-child(5){width:15%}
+.fp-site .ncaa-bottom{display:grid;grid-template-columns:minmax(82px,.9fr) minmax(0,1.1fr);gap:8px;margin-top:8px;align-items:start}
+.fp-site .ncaa-results{font-size:6px}
+.fp-site .ncaa-results th,.fp-site .ncaa-results td{height:12px;padding:0 2px;font-size:6px}
+.fp-site .ncaa-results thead th{font-size:6px;font-weight:700}
+.fp-site .ncaa-results td:first-child{text-align:left;font-weight:600}
+.fp-site .ncaa-results .ncaa-total td{font-weight:800}
+.fp-site .ncaa-referees{display:grid;gap:4px}
+.fp-site .ncaa-referee{display:flex;flex-direction:column;gap:2px;font-size:6px;white-space:nowrap}
+.fp-site .ncaa-referee i{display:block;height:8px;border-bottom:1px solid var(--fp-ink)}
 @media (max-width:1180px){
   .fp-site .sheet-section{padding:48px 32px 56px}
 }
