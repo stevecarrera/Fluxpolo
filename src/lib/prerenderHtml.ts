@@ -36,6 +36,46 @@ import {
   prepareArticleHtml,
 } from "./siteContent";
 import {
+  COACH_SHEET_INTRO,
+  COACH_SHEET_TITLE,
+  NCAA_ATT_LABEL,
+  NCAA_CAP_COLOR_LABEL,
+  NCAA_CAP_LETTERS,
+  NCAA_CAPS,
+  NCAA_FOUL_NOTATION,
+  NCAA_GOAL_NOTATION,
+  NCAA_GOALS_BY_PERIOD_LABEL,
+  NCAA_HEADER_LEFT_FIELDS,
+  NCAA_HEADER_RIGHT_FIELDS,
+  NCAA_HEADER_TITLE,
+  NCAA_LOG_COLUMNS,
+  NCAA_LOG_ROWS,
+  NCAA_NAME_LABEL,
+  NCAA_NOTE_LABEL,
+  NCAA_PDF_HREF,
+  NCAA_PDF_LABEL,
+  NCAA_PDF_NAME,
+  NCAA_PERIODS,
+  NCAA_PERSONAL_FOUL_BOXES,
+  NCAA_PERSONAL_FOULS_LABEL,
+  NCAA_PREVIEW_LABEL,
+  NCAA_REFEREE_LINES,
+  NCAA_RESULTS_COLUMNS,
+  NCAA_RESULTS_ROWS,
+  NCAA_ROSTER_LABELS,
+  NCAA_SHEET_INTRO,
+  NCAA_SHEET_TITLE,
+  NCAA_SPRINT_BOXES,
+  NCAA_SPRINT_LABEL,
+  NCAA_TEAM_COLORS,
+  NCAA_TEAM_LABEL,
+  NCAA_THIRTY_BOXES,
+  NCAA_THIRTY_LABEL,
+  NCAA_TIMEOUT_BOXES,
+  NCAA_TIMEOUTS_LABEL,
+  NCAA_XLSX_HREF,
+  NCAA_XLSX_LABEL,
+  NCAA_XLSX_NAME,
   SHEET_ABBREVIATIONS,
   SHEET_CTA_BODY,
   SHEET_CTA_BUTTON_HREF,
@@ -303,6 +343,67 @@ function sheetCodeList(codes: SheetCode[]): string {
   return `<ul>${codes.map((item) => `<li><b>${escapeHtml(item.code)}:</b> ${escapeHtml(item.meaning)}</li>`).join("")}</ul>`;
 }
 
+function ncaaField(label: string): string {
+  return `<div class="ncaa-field"><span>${escapeHtml(label)}</span><i></i></div>`;
+}
+
+function ncaaBoxes(count: number, shadedLast = false): string {
+  const boxes = Array.from({ length: count }, (_, index) =>
+    `<i class="ncaa-box${shadedLast && index === count - 1 ? " ncaa-shaded" : ""}"></i>`,
+  ).join("");
+  return `<div class="ncaa-boxes">${boxes}</div>`;
+}
+
+function ncaaRoster(color: string, label: string): string {
+  const capHeader = `<th rowspan="2" scope="col" class="ncaa-cap">${NCAA_CAP_LETTERS.map((letter) => `<span>${letter}</span>`).join("")}</th>`;
+  const body = NCAA_CAPS.map((cap) =>
+    `<tr class="ncaa-roster-row${cap === "1A" ? " ncaa-goalie-divider" : ""}"><td>${cap}</td><td></td><td></td>` +
+    `${repeat(NCAA_PERIODS.length, "<td></td>")}${repeat(NCAA_PERSONAL_FOUL_BOXES, "<td></td>")}<td></td><td>${cap}</td></tr>`,
+  ).join("");
+  const notation = color === NCAA_TEAM_COLORS[0] ? NCAA_GOAL_NOTATION : NCAA_FOUL_NOTATION;
+  return `<div class="ncaa-roster-block"><table class="sheet-table ncaa-roster-table" aria-label="${escapeHtml(label)}"><thead><tr>` +
+    `${capHeader}<th rowspan="2" scope="col">${escapeHtml(NCAA_NAME_LABEL)}</th><th rowspan="2" scope="col">${escapeHtml(NCAA_ATT_LABEL)}</th>` +
+    `<th colspan="${NCAA_PERIODS.length}" scope="colgroup">${escapeHtml(NCAA_GOALS_BY_PERIOD_LABEL)}</th>` +
+    `<th colspan="${NCAA_PERSONAL_FOUL_BOXES}" scope="colgroup">${escapeHtml(NCAA_PERSONAL_FOULS_LABEL)}</th>` +
+    `<th rowspan="2" scope="col">${escapeHtml(NCAA_NOTE_LABEL)}</th>${capHeader}</tr><tr>` +
+    `${NCAA_PERIODS.map((period) => `<th scope="col">${escapeHtml(period)}</th>`).join("")}${repeat(NCAA_PERSONAL_FOUL_BOXES, `<th scope="col"></th>`)}</tr></thead><tbody>${body}</tbody></table>` +
+    `<div class="ncaa-subrow"><span>${escapeHtml(NCAA_SPRINT_LABEL)}</span>${ncaaBoxes(NCAA_SPRINT_BOXES)}</div>` +
+    `<div class="ncaa-subrow"><span>${escapeHtml(NCAA_TIMEOUTS_LABEL)}</span>${ncaaBoxes(NCAA_TIMEOUT_BOXES, true)}</div>` +
+    `<div class="ncaa-subrow"><span>${escapeHtml(NCAA_THIRTY_LABEL)}</span>${ncaaBoxes(NCAA_THIRTY_BOXES)}</div>` +
+    `<div class="ncaa-notation">${notation.map((line, index) => `<p class="${index === 0 ? "ncaa-notation-title" : "ncaa-notation-line"}">${escapeHtml(line)}</p>`).join("")}</div></div>`;
+}
+
+function ncaaLog(rows: number): string {
+  const head = NCAA_LOG_COLUMNS.map((column) => `<th scope="col">${escapeHtml(column)}</th>`).join("");
+  const body = repeat(rows, `<tr>${repeat(NCAA_LOG_COLUMNS.length, "<td></td>")}</tr>`);
+  return `<table class="sheet-table ncaa-log-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function ncaaResults(): string {
+  const head = NCAA_RESULTS_COLUMNS.map((column) => `<th scope="col">${escapeHtml(column)}</th>`).join("");
+  const body = NCAA_RESULTS_ROWS.map((row) =>
+    `<tr class="ncaa-result-row${row === "Total" ? " ncaa-total" : ""}"><td>${escapeHtml(row)}</td><td></td><td></td></tr>`,
+  ).join("");
+  return `<table class="sheet-table ncaa-results"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function ncaaSheetPreview(): string {
+  const leftFields = NCAA_HEADER_LEFT_FIELDS.map(ncaaField).join("");
+  const rightFields = NCAA_HEADER_RIGHT_FIELDS.map(ncaaField).join("");
+  const teams = NCAA_TEAM_COLORS.map((color) =>
+    `<div class="ncaa-team"><span>${escapeHtml(NCAA_TEAM_LABEL)}</span><i></i><span>${escapeHtml(NCAA_CAP_COLOR_LABEL)}</span><strong>${escapeHtml(color)}</strong></div>`,
+  ).join("");
+  const rosters = NCAA_TEAM_COLORS.map((color, index) => ncaaRoster(color, NCAA_ROSTER_LABELS[index])).join("");
+  const logs = NCAA_LOG_ROWS.map((rows, index) =>
+    `<div class="ncaa-log-block">${ncaaLog(rows)}${index === 3 ?
+      `<div class="ncaa-bottom">${ncaaResults()}<div class="ncaa-referees">${NCAA_REFEREE_LINES.map((line) => `<div class="ncaa-referee"><span>${escapeHtml(line)}</span><i></i></div>`).join("")}</div></div>` : ""}</div>`,
+  ).join("");
+  return `<div class="sheet-scroll" role="region" aria-label="${escapeHtml(NCAA_PREVIEW_LABEL)}" tabindex="0"><div class="sheet-paper ncaa-sheet-paper">` +
+    `<div class="ncaa-head"><div class="ncaa-head-group">${leftFields}</div><div class="ncaa-title">${escapeHtml(NCAA_HEADER_TITLE)}</div><div class="ncaa-head-group">${rightFields}</div></div>` +
+    `<div class="ncaa-team-row">${teams}</div><div class="ncaa-rosters">${rosters}</div><div class="ncaa-logs">${logs}</div>` +
+    `<div class="sheet-foot">${escapeHtml(SHEET_FOOTER)}</div></div></div>`;
+}
+
 /** Printable stats sheet page body, same markup as the StatsSheet component. */
 export function renderStatsSheetBody(options: SiteShellOptions = {}): string {
   const meta = SHEET_META_FIELDS.map(
@@ -313,7 +414,17 @@ export function renderStatsSheetBody(options: SiteShellOptions = {}): string {
     `<main class="sheet-main"><section class="page-head">` +
       `<div class="k mono"><span class="sq"></span>${escapeHtml(STATS_SHEET_KICKER)}</div>` +
       `<h1>${escapeHtml(STATS_SHEET_H1)}</h1>` +
-      `<p class="intro">${escapeHtml(STATS_SHEET_INTRO)}</p>` +
+      `<p class="intro">${escapeHtml(STATS_SHEET_INTRO)}</p></section>` +
+      `<section class="sheet-section ncaa-sheet-section" aria-labelledby="fp-ncaa-sheet-title">` +
+      `<h2 id="fp-ncaa-sheet-title">${escapeHtml(NCAA_SHEET_TITLE)}</h2>` +
+      `<p class="sheet-section-intro">${escapeHtml(NCAA_SHEET_INTRO)}</p>` +
+      `<div class="sheet-actions">` +
+      `<a class="btn primary" href="${NCAA_PDF_HREF}" download="${NCAA_PDF_NAME}">${escapeHtml(NCAA_PDF_LABEL)}</a>` +
+      `<a class="btn secondary" href="${NCAA_XLSX_HREF}" download="${NCAA_XLSX_NAME}">${escapeHtml(NCAA_XLSX_LABEL)}</a>` +
+      `</div>${ncaaSheetPreview()}</section>` +
+      `<section class="sheet-section" aria-labelledby="fp-coach-sheet-title">` +
+      `<h2 id="fp-coach-sheet-title">${escapeHtml(COACH_SHEET_TITLE)}</h2>` +
+      `<p class="sheet-section-intro">${escapeHtml(COACH_SHEET_INTRO)}</p>` +
       `<div class="sheet-actions">` +
       `<a class="btn primary" href="${STATS_SHEET_PDF_HREF}" download="${STATS_SHEET_PDF_NAME}">${escapeHtml(STATS_SHEET_PDF_LABEL)}</a>` +
       `<a class="btn secondary" href="${escapeHtml(STATS_SHEET_XLSX_HREF)}" download="${escapeHtml(STATS_SHEET_XLSX_NAME)}">${escapeHtml(STATS_SHEET_XLSX_LABEL)}</a>` +
