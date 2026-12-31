@@ -47,6 +47,14 @@ describe("printable stats sheet page", () => {
   it("has one h1, the new intro and both sheet sections", () => {
     expect(Array.from(dom.querySelectorAll("h1")).map((h) => h.textContent)).toEqual(["Printable Water Polo Stats Sheet"]);
     expect(dom.querySelector(".intro")?.textContent).toBe(content.STATS_SHEET_INTRO);
+    expect(Array.from(dom.querySelectorAll("main h1, main h2")).map((heading) => heading.textContent)).toEqual([
+      content.STATS_SHEET_H1,
+      content.NCAA_SHEET_TITLE,
+      content.COACH_SHEET_TITLE,
+      content.SHEET_PREVIEW_TITLE,
+      content.SHEET_LEGEND_TITLE,
+      content.SHEET_CTA_TITLE,
+    ]);
     expect(dom.querySelector("#fp-coach-sheet-title")?.textContent).toBe(content.COACH_SHEET_TITLE);
     expect(dom.querySelector("#fp-ncaa-sheet-title")?.textContent).toBe(content.NCAA_SHEET_TITLE);
     expect(dom.querySelector(".page-head .sheet-actions")).toBeNull();
@@ -61,10 +69,10 @@ describe("printable stats sheet page", () => {
       link.getAttribute("download"),
       link.getAttribute("class"),
     ])).toEqual([
-      [content.STATS_SHEET_PDF_LABEL, content.STATS_SHEET_PDF_HREF, content.STATS_SHEET_PDF_NAME, "btn primary"],
-      [content.STATS_SHEET_XLSX_LABEL, content.STATS_SHEET_XLSX_HREF, content.STATS_SHEET_XLSX_NAME, "btn secondary"],
       [content.NCAA_PDF_LABEL, content.NCAA_PDF_HREF, content.NCAA_PDF_NAME, "btn primary"],
       [content.NCAA_XLSX_LABEL, content.NCAA_XLSX_HREF, content.NCAA_XLSX_NAME, "btn secondary"],
+      [content.STATS_SHEET_PDF_LABEL, content.STATS_SHEET_PDF_HREF, content.STATS_SHEET_PDF_NAME, "btn primary"],
+      [content.STATS_SHEET_XLSX_LABEL, content.STATS_SHEET_XLSX_HREF, content.STATS_SHEET_XLSX_NAME, "btn secondary"],
     ]);
     const coach = dom.querySelector("#fp-coach-sheet-title")!.closest("section")!;
     const ncaa = dom.querySelector("#fp-ncaa-sheet-title")!.closest("section")!;

@@ -269,6 +269,16 @@ export function StatsSheet() {
         <p className="intro">{STATS_SHEET_INTRO}</p>
       </section>
 
+      <section className="sheet-section ncaa-sheet-section" aria-labelledby="fp-ncaa-sheet-title">
+        <h2 id="fp-ncaa-sheet-title">{NCAA_SHEET_TITLE}</h2>
+        <p className="sheet-section-intro">{NCAA_SHEET_INTRO}</p>
+        <div className="sheet-actions">
+          <a className="btn primary" href={NCAA_PDF_HREF} download={NCAA_PDF_NAME}>{NCAA_PDF_LABEL}</a>
+          <a className="btn secondary" href={NCAA_XLSX_HREF} download={NCAA_XLSX_NAME}>{NCAA_XLSX_LABEL}</a>
+        </div>
+        <NcaaSheetPreview />
+      </section>
+
       <section className="sheet-section" aria-labelledby="fp-coach-sheet-title">
         <h2 id="fp-coach-sheet-title">{COACH_SHEET_TITLE}</h2>
         <p className="sheet-section-intro">{COACH_SHEET_INTRO}</p>
@@ -337,16 +347,6 @@ export function StatsSheet() {
             <CodeList codes={SHEET_TYPE_CODES} />
           </div>
         </div>
-      </section>
-
-      <section className="sheet-section ncaa-sheet-section" aria-labelledby="fp-ncaa-sheet-title">
-        <h2 id="fp-ncaa-sheet-title">{NCAA_SHEET_TITLE}</h2>
-        <p className="sheet-section-intro">{NCAA_SHEET_INTRO}</p>
-        <div className="sheet-actions">
-          <a className="btn primary" href={NCAA_PDF_HREF} download={NCAA_PDF_NAME}>{NCAA_PDF_LABEL}</a>
-          <a className="btn secondary" href={NCAA_XLSX_HREF} download={NCAA_XLSX_NAME}>{NCAA_XLSX_LABEL}</a>
-        </div>
-        <NcaaSheetPreview />
       </section>
 
       <section className="cta-band" aria-labelledby="fp-sheet-cta-title">

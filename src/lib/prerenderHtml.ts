@@ -415,6 +415,13 @@ export function renderStatsSheetBody(options: SiteShellOptions = {}): string {
       `<div class="k mono"><span class="sq"></span>${escapeHtml(STATS_SHEET_KICKER)}</div>` +
       `<h1>${escapeHtml(STATS_SHEET_H1)}</h1>` +
       `<p class="intro">${escapeHtml(STATS_SHEET_INTRO)}</p></section>` +
+      `<section class="sheet-section ncaa-sheet-section" aria-labelledby="fp-ncaa-sheet-title">` +
+      `<h2 id="fp-ncaa-sheet-title">${escapeHtml(NCAA_SHEET_TITLE)}</h2>` +
+      `<p class="sheet-section-intro">${escapeHtml(NCAA_SHEET_INTRO)}</p>` +
+      `<div class="sheet-actions">` +
+      `<a class="btn primary" href="${NCAA_PDF_HREF}" download="${NCAA_PDF_NAME}">${escapeHtml(NCAA_PDF_LABEL)}</a>` +
+      `<a class="btn secondary" href="${NCAA_XLSX_HREF}" download="${NCAA_XLSX_NAME}">${escapeHtml(NCAA_XLSX_LABEL)}</a>` +
+      `</div>${ncaaSheetPreview()}</section>` +
       `<section class="sheet-section" aria-labelledby="fp-coach-sheet-title">` +
       `<h2 id="fp-coach-sheet-title">${escapeHtml(COACH_SHEET_TITLE)}</h2>` +
       `<p class="sheet-section-intro">${escapeHtml(COACH_SHEET_INTRO)}</p>` +
@@ -447,13 +454,6 @@ export function renderStatsSheetBody(options: SiteShellOptions = {}): string {
       `<div class="sheet-defs"><div class="sheet-def wide">${sheetCodeList(SHEET_ABBREVIATIONS)}</div>` +
       `<div class="sheet-def"><h3 class="mono">${escapeHtml(SHEET_TYPE_CODES_LABEL)}</h3>${sheetCodeList(SHEET_TYPE_CODES)}</div></div>` +
       `</section>` +
-      `<section class="sheet-section ncaa-sheet-section" aria-labelledby="fp-ncaa-sheet-title">` +
-      `<h2 id="fp-ncaa-sheet-title">${escapeHtml(NCAA_SHEET_TITLE)}</h2>` +
-      `<p class="sheet-section-intro">${escapeHtml(NCAA_SHEET_INTRO)}</p>` +
-      `<div class="sheet-actions">` +
-      `<a class="btn primary" href="${NCAA_PDF_HREF}" download="${NCAA_PDF_NAME}">${escapeHtml(NCAA_PDF_LABEL)}</a>` +
-      `<a class="btn secondary" href="${NCAA_XLSX_HREF}" download="${NCAA_XLSX_NAME}">${escapeHtml(NCAA_XLSX_LABEL)}</a>` +
-      `</div>${ncaaSheetPreview()}</section>` +
       `<section class="cta-band" aria-labelledby="fp-sheet-cta-title"><div class="inner">` +
       `<div class="k mono"><span class="sq"></span>${escapeHtml(SHEET_CTA_KICKER)}</div>` +
       `<h2 id="fp-sheet-cta-title">${escapeHtml(SHEET_CTA_TITLE)}</h2>` +
