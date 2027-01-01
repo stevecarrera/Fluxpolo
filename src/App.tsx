@@ -13,6 +13,7 @@ import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { SplashScreen } from "@/components/SplashScreen";
 import { CanonicalSync } from "@/components/CanonicalSync";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
+import { consumePendingGoogleSignIn, type SignInRouteState } from "@/lib/googleSignInRedirect";
 import { supabase } from "@/integrations/supabase/client";
 import Index from "./pages/Index";
 import TeamStats from "./pages/TeamStats";
@@ -51,6 +52,12 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!authLoading && !user) splashPlayed = false;
   }, [authLoading, user]);
+
+  // A Google sign-in that lands straight on an app page is finished here, so it
+  // cannot redirect a later homepage visit.
+  useEffect(() => {
+    if (user) consumePendingGoogleSignIn();
+  }, [user]);
 
   const handleSplashComplete = useCallback(() => {
     splashPlayed = true;
@@ -128,7 +135,9 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (!user) {
-    return <Navigate to="/app/auth" replace />;
+    // Only Google sign-in reads this; email sign-in is unchanged.
+    const state: SignInRouteState = { googleReturnTo: location.pathname + location.search };
+    return <Navigate to="/app/auth" replace state={state} />;
   }
 
   // The invitation check only holds the screen back the first time per user.

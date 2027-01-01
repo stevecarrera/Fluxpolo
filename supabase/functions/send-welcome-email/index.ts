@@ -50,8 +50,8 @@ serve(async (req: Request) => {
       }
     }
 
-    const logoUrl = "https://water-polo-stats.lovable.app/lovable-uploads/b0ba6938-b7a6-4d7d-9189-d92dc0edf633.png";
-    const appUrl = "https://water-polo-stats.lovable.app/app";
+    const logoUrl = "https://fluxpolo.com/lovable-uploads/b0ba6938-b7a6-4d7d-9189-d92dc0edf633.png";
+    const appUrl = "https://fluxpolo.com/app";
 
     const htmlEmail = `
 <!DOCTYPE html>
@@ -81,7 +81,7 @@ serve(async (req: Request) => {
                   <td style="padding:32px;">
                     <h1 style="margin:0 0 16px;font-size:22px;font-weight:700;color:#1a1a2e;">Welcome to FluxPolo! 🤽</h1>
                     <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#4a4a68;">
-                      You're all set to start tracking water polo stats with FluxPolo—live game tracking, season analytics, offline mode, and more.
+                      You're all set to start tracking water polo stats with FluxPolo: live game tracking, season analytics, offline mode, and more.
                     </p>
                     <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#4a4a68;">
                       Here's how to get started:

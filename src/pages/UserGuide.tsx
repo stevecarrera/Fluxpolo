@@ -111,6 +111,10 @@ export default function UserGuide() {
                 <p className="text-sm text-muted-foreground">Add every goalie to the roster with "Goalie" checked. When another goalie goes in, record saves and goals against on that goalie's tile. If a field player goes into goal, edit that player in Settings under Player Management, check "Goalie", and tap "Save Changes". Uncheck it when they return to the field.</p>
               </div>
               <div className="border border-border rounded-lg p-3 print:p-2">
+                <div className="font-semibold mb-1">7v6 Mode</div>
+                <p className="text-sm text-muted-foreground">When a field player puts on a goalie cap, turn on the "7v6 Mode" switch on the tracking screen. Select the field player, then select the goalie cap. Use "Change Cap" to switch caps, and turn the switch off when done. Stats tapped on that field player still record to that field player.</p>
+              </div>
+              <div className="border border-border rounded-lg p-3 print:p-2">
                 <div className="font-semibold mb-1">Timeouts</div>
                 <p className="text-sm text-muted-foreground">Scroll to Timeouts below the player tiles. Under Your Team or Opponent, tap "Full TO" or ":30 TO", enter Game Time, and tap "Submit".</p>
               </div>
@@ -150,7 +154,7 @@ export default function UserGuide() {
                 <li>Tap the chart icon at the top of the tracking screen, or <strong>"Export"</strong> at the bottom, to open <strong>Team Statistics</strong></li>
                 <li>Open <strong>Game Stats</strong> and use <strong>"Select game"</strong> for one game, or <strong>Season Stats</strong> and use <strong>Filter Games</strong> for several games</li>
                 <li>All teams: tap <strong>"Export FLUX PDF"</strong>, then <strong>"Generate PDF"</strong> and <strong>"Download PDF"</strong></li>
-                <li>College and Community College teams only: tap <strong>"CCCAA Stat Sheet"</strong>, then <strong>"Download CSV"</strong> or <strong>"Download Excel (.xlsx)"</strong> for separate field and goalie stats</li>
+                <li>College and Community College teams only: tap <strong>"CCCAA Stat Sheet"</strong>, then <strong>"Download CSV"</strong> or <strong>"Download Excel (.xlsx)"</strong> for separate field and goalie stats. For a single game, <strong>"Print filled-in 3C2A sheet"</strong> opens the print dialog, where you can save as PDF</li>
               </ol>
             </section>
           </div>

@@ -1,4 +1,5 @@
 import { playedGoalie, playedField } from "@/lib/goalie";
+import { parseLocalDate } from "@/lib/dateUtils";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -1177,7 +1178,7 @@ export default function TeamStats() {
 
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-hidden">
       <div className="bg-card border-b p-4 flex items-center gap-3">
         <Button variant="ghost" size="icon" onClick={() => navigate("/app")}>
           <ArrowLeft className="h-5 w-5" />
@@ -1219,11 +1220,11 @@ export default function TeamStats() {
 
                 <UnsyncedExportWarning gameIds={selectedGameIds} />
 
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-sm text-muted-foreground">
                     Viewing stats for {selectedGameIds.length} game{selectedGameIds.length !== 1 ? 's' : ''}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button onClick={() => setShowSeasonExportDialog(true)} disabled={selectedGameIds.length === 0}>
                       <Download className="h-4 w-4 mr-2" />
                       Export FLUX PDF
@@ -1252,7 +1253,7 @@ export default function TeamStats() {
               {/* Field Players */}
               <div>
                 <h3 className="text-lg font-semibold mb-3">Field Players</h3>
-                <div className="overflow-x-auto">
+                <div className="w-full overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -1379,7 +1380,7 @@ export default function TeamStats() {
               {/* Goalies */}
               <div>
                 <h3 className="text-lg font-semibold mb-3">Goalies</h3>
-                <div className="overflow-x-auto">
+                <div className="w-full overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -1433,15 +1434,15 @@ export default function TeamStats() {
           </TabsContent>
 
           <TabsContent value="game" className="space-y-4">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Select value={selectedGame} onValueChange={setSelectedGame}>
-                <SelectTrigger className="w-[300px]">
+                <SelectTrigger className="w-full sm:w-[300px]">
                   <SelectValue placeholder="Select game" />
                 </SelectTrigger>
                 <SelectContent>
                   {games.map((game) => (
                     <SelectItem key={game.id} value={game.id}>
-                      vs {game.opponent} - {new Date(game.date).toLocaleDateString()}
+                      vs {game.opponent} - {parseLocalDate(game.date).toLocaleDateString()}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -1664,7 +1665,7 @@ export default function TeamStats() {
                     </div>
                   )}
                 </div>
-                <div className="overflow-x-auto">
+                <div className="w-full overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -1770,7 +1771,7 @@ export default function TeamStats() {
                     </div>
                   )}
                 </div>
-                <div className="overflow-x-auto">
+                <div className="w-full overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>

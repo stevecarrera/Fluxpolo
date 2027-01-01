@@ -1,12 +1,18 @@
 import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import DeviceShowcase from "@/components/landing/DeviceShowcase";
 import { ContactSteveButton } from "@/components/site/ContactSteve";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { FEATURES_SECTION_ID, PROGRAM_SECTION_ID } from "@/lib/siteContent";
 import { scrollToHashTarget } from "@/lib/hashScroll";
+import {
+  clearPendingGoogleSignIn,
+  consumePendingGoogleSignIn,
+  readPendingGoogleSignIn,
+} from "@/lib/googleSignInRedirect";
 import { useSiteFonts } from "@/hooks/useSiteFonts";
 import "@/components/landing/landing.css";
 
@@ -49,15 +55,27 @@ const PROGRAM_POINTS = [
 const PROOF = ["24 College Programs", "70+ Teams", "400+ Tracked Games", "iPad + iPhone + Web"];
 
 export default function Landing() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { hash, key } = useLocation();
+  const navigate = useNavigate();
 
   // Forward OAuth errors to auth page where error handling lives
   useEffect(() => {
     if (window.location.hash.includes("error=")) {
+      clearPendingGoogleSignIn();
       window.location.href = `/app/auth${window.location.hash}`;
+    } else if (new URLSearchParams(window.location.search).has("error")) {
+      clearPendingGoogleSignIn();
     }
   }, []);
+
+  // Google sign-in returns here. Send the coach on to the app, once; every other
+  // visit by a signed-in coach stays on the homepage.
+  useEffect(() => {
+    if (!user) return;
+    const destination = consumePendingGoogleSignIn();
+    if (destination) navigate(destination, { replace: true });
+  }, [user, navigate]);
 
   // Arriving with a section hash (for example from the guides pages) scrolls to that section
   useEffect(() => scrollToHashTarget(hash), [hash, key]);
@@ -73,6 +91,11 @@ export default function Landing() {
 
   // Archivo with its width axis and Geist Mono, shared with the guides pages
   useSiteFonts();
+
+  // Returning from Google: no flash of the homepage on the way to the app.
+  if ((loading || user) && readPendingGoogleSignIn()) {
+    return <AppLoadingScreen />;
+  }
 
   return (
     <div className="fp-landing">

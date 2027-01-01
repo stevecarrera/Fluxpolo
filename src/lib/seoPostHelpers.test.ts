@@ -37,6 +37,18 @@ describe("extractJsonObject", () => {
     expect(extractJsonObject("```json\n" + JSON.stringify(expected) + "\n```")).toEqual(expected);
     expect(extractJsonObject("```\n" + JSON.stringify(expected, null, 2) + "\n```\n")).toEqual(expected);
   });
+  it("parses a fenced JSON block surrounded by prose", () => {
+    const raw = "Here is the article.\n```json\n" + JSON.stringify(expected, null, 2) + "\n```\nYou can publish it now.";
+    expect(extractJsonObject(raw)).toEqual(expected);
+  });
+  it("accepts trailing commas before object and array closers", () => {
+    const raw = '{"title":"T","description":"D","content_html":"<h1>T</h1>","tags":["one","two",],}';
+    expect(extractJsonObject(raw)).toEqual({ ...expected, tags: ["one", "two"] });
+  });
+  it("does not strip comma-like text inside strings", () => {
+    const value = { title: "Keep ,} and ,]", content_html: "<p>Leave ,] alone</p>" };
+    expect(extractJsonObject(JSON.stringify(value))).toEqual(value);
+  });
   it("ignores prose before and after the object", () => {
     const raw = `Here is your article:\n${JSON.stringify(expected)}\nLet me know if you want changes {or not}.`;
     expect(extractJsonObject(raw)).toEqual(expected);

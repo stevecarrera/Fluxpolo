@@ -15,6 +15,7 @@ import { PlayerManagement } from "@/components/PlayerManagement";
 import { EditOpponentDialog } from "@/components/EditOpponentDialog";
 import { ReassignOpponentDialog } from "@/components/ReassignOpponentDialog";
 import { clearAllCache } from "@/lib/offline";
+import { parseLocalDate } from "@/lib/dateUtils";
 import { Switch } from "@/components/ui/switch";
 import { useShowGoalsByPhase } from "@/hooks/useShowGoalsByPhase";
 import { useQuickMode } from "@/hooks/useQuickMode";
@@ -239,7 +240,9 @@ export default function Settings() {
       if (user && newTeamId) {
         try {
           localStorage.setItem(`fluxpolo_active_team_id:${user.id}`, newTeamId);
-        } catch {}
+        } catch {
+          // Ignore storage errors and continue with the team creation flow.
+        }
       }
       setNewTeamName("");
       setNewTeamLevel("");
@@ -1081,7 +1084,7 @@ export default function Settings() {
                   </p>
                   <div className="space-y-2">
                     {games.map((game) => {
-                      const gameDate = new Date(game.date).toLocaleDateString();
+                      const gameDate = parseLocalDate(game.date).toLocaleDateString();
                       const gameTypeLabel = game.game_type === 'tournament' ? 'Tournament' : 
                                            game.game_type === 'playoff' ? 'Playoff' : 'League';
                       return (

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Filter } from "lucide-react";
 import type { DbGame } from "@/types/database";
+import { parseLocalDate } from "@/lib/dateUtils";
 
 interface GameFilterSelectorProps {
   games: DbGame[];
@@ -18,7 +19,7 @@ export function GameFilterSelector({ games, selectedGameIds, onSelectionChange }
   const filteredGames = useMemo(() => {
     return games
       .filter(game => selectedGameTypes.includes(game.game_type || 'league'))
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      .sort((a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime());
   }, [games, selectedGameTypes]);
 
   // When game types change, remove any selected games that are no longer in filtered list
@@ -109,7 +110,7 @@ export function GameFilterSelector({ games, selectedGameIds, onSelectionChange }
         <div className="flex flex-wrap gap-2 max-h-96 overflow-y-auto p-2 border rounded-lg bg-muted/20">
           {filteredGames.map(game => {
             const isSelected = selectedGameIds.includes(game.id);
-            const gameDate = new Date(game.date).toLocaleDateString('en-US', { 
+            const gameDate = parseLocalDate(game.date).toLocaleDateString('en-US', {
               month: 'short', 
               day: 'numeric' 
             });

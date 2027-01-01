@@ -1,12 +1,11 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useDocumentHead } from "@/hooks/useDocumentHead";
 
 const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
+  useDocumentHead({
+    title: "Page Not Found | FluxPolo",
+    description: "The page you requested could not be found.",
+    robots: "noindex, nofollow",
+  });
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100">
