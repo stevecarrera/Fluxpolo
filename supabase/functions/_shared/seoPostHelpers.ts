@@ -102,14 +102,49 @@ function escapeControlCharsInStrings(json: string): string {
   return out;
 }
 
+/** Removes commas immediately before an object or array closer, without touching quoted strings. */
+function stripTrailingCommas(json: string): string {
+  let out = "";
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < json.length; i++) {
+    const char = json[i];
+    if (inString) {
+      out += char;
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+
+    if (char === '"') {
+      inString = true;
+      out += char;
+      continue;
+    }
+    if (char === ",") {
+      let next = i + 1;
+      while (next < json.length && /\s/.test(json[next])) next++;
+      if (next < json.length && (json[next] === "}" || json[next] === "]")) continue;
+    }
+    out += char;
+  }
+
+  return out;
+}
+
 function parsePlainObject(candidate: string): Record<string, unknown> | null {
-  for (const text of [candidate, escapeControlCharsInStrings(candidate)]) {
-    try {
-      const value: unknown = JSON.parse(text);
-      if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>;
-      return null;
-    } catch {
-      // Try the next form.
+  const withoutTrailingCommas = stripTrailingCommas(candidate);
+  for (const text of [candidate, withoutTrailingCommas]) {
+    for (const normalized of [text, escapeControlCharsInStrings(text)]) {
+      try {
+        const value: unknown = JSON.parse(normalized);
+        if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>;
+        return null;
+      } catch {
+        // Try the next form.
+      }
     }
   }
   return null;
@@ -117,8 +152,9 @@ function parsePlainObject(candidate: string): Record<string, unknown> | null {
 
 /**
  * Finds the JSON object in a model answer.
- * Handles markdown code fences, prose before or after the object, braces and escaped quotes
- * inside strings, and raw newlines or tabs inside string values. Returns null instead of throwing.
+ * Handles markdown code fences (including fenced blocks inside prose), prose before or after
+ * the object, trailing commas, braces and escaped quotes inside strings, and raw newlines or tabs
+ * inside string values. Returns null instead of throwing.
  */
 export function extractJsonObject(raw: unknown): Record<string, unknown> | null {
   if (typeof raw !== "string") return null;

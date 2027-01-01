@@ -38,7 +38,7 @@ describe("buildSitemapXml", () => {
   });
 
   it("escapes XML in generated URLs", () => {
-    const xml = buildSitemapXml(TEMPLATE, [{ slug: `shots-&-<goals>-\"coach's\"`, published_at: null }])!;
+    const xml = buildSitemapXml(TEMPLATE, [{ slug: `shots-&-<goals>-"coach's"`, published_at: null }])!;
     expect(xml).toContain(
       "https://fluxpolo.com/learn/shots-&amp;-&lt;goals&gt;-&quot;coach&apos;s&quot;",
     );

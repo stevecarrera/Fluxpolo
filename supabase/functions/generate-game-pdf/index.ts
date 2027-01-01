@@ -13,6 +13,14 @@ interface GamePdfRequest {
   showPhase?: boolean;
 }
 
+function parseLocalDate(value: string): Date {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  }
+  return new Date(value);
+}
+
 // Generate a random short code
 function generateShortCode(length = 8): string {
   const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -159,7 +167,7 @@ serve(async (req) => {
     y += 6;
 
     doc.setFontSize(10);
-    doc.text(new Date(game.date).toLocaleDateString('en-US', { 
+    doc.text(parseLocalDate(game.date).toLocaleDateString('en-US', {
       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
     }), pageWidth / 2, y, { align: 'center' });
     y += 8;
@@ -418,7 +426,8 @@ serve(async (req) => {
     const pdfBlob = new Uint8Array(pdfOutput);
 
     // Generate filename with timestamp for uniqueness
-    const dateStr = new Date(game.date).toISOString().split('T')[0];
+    const parsedGameDate = parseLocalDate(game.date);
+    const dateStr = `${parsedGameDate.getFullYear()}-${String(parsedGameDate.getMonth() + 1).padStart(2, '0')}-${String(parsedGameDate.getDate()).padStart(2, '0')}`;
     const safeOpponent = game.opponent.replace(/[^a-zA-Z0-9]/g, '-');
     const filename = `game-stats-${safeOpponent}-${dateStr}-${Date.now()}.pdf`;
 

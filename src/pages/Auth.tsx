@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,10 +7,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import fluxLogo from "@/assets/flux-logo.png";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
+import {
+  clearPendingGoogleSignIn,
+  consumePendingGoogleSignIn,
+  type SignInRouteState,
+} from "@/lib/googleSignInRedirect";
 
 export default function Auth() {
   const [email, setEmail] = useState("");
@@ -29,12 +34,14 @@ export default function Auth() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const googleRedirected = useRef(false);
   const [searchParams] = useSearchParams();
   const defaultTab = searchParams.get("tab") === "signup" ? "signup" : "signin";
   const fromInvite =
     typeof window !== "undefined" &&
     (sessionStorage.getItem("redirectAfterLogin") || "").includes("accept-invite");
-  const { signInWithPassword, signUp, signInWithGoogle, signInWithApple, resetPassword, updatePassword, signOut, user, loading: authLoading } = useAuth();
+  const { signInWithPassword, signUp, signInWithGoogle, resetPassword, updatePassword, signOut, user, loading: authLoading } = useAuth();
 
   // Detect PASSWORD_RECOVERY and email confirmation events
   useEffect(() => {
@@ -64,6 +71,7 @@ export default function Auth() {
       const errorDescription = params.get('error_description');
       
       if (error) {
+        clearPendingGoogleSignIn();
         if (errorCode === 'otp_expired') {
           // Sign out to prevent expired token from keeping user logged in
           signOut();
@@ -78,8 +86,31 @@ export default function Auth() {
     }
   }, [signOut]);
 
+  // Being here signed out means an earlier Google sign-in was abandoned.
+  useEffect(() => {
+    if (!authLoading && !user) clearPendingGoogleSignIn();
+  }, [authLoading, user]);
+
+  // The browser's Back button can restore this page as it was left, mid sign-in.
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      clearPendingGoogleSignIn();
+      setLoading(false);
+    };
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
+
   useEffect(() => {
     if (user && !isRecoveryMode && !signupComplete) {
+      if (googleRedirected.current) return;
+      const googleDestination = consumePendingGoogleSignIn();
+      if (googleDestination) {
+        googleRedirected.current = true;
+        navigate(googleDestination, { replace: true });
+        return;
+      }
       const redirectUrl = sessionStorage.getItem("redirectAfterLogin");
       if (redirectUrl) {
         sessionStorage.removeItem("redirectAfterLogin");
@@ -161,17 +192,7 @@ export default function Auth() {
 
   const handleGoogleSignIn = async () => {
     setLoading(true);
-    const { error } = await signInWithGoogle();
-    
-    if (error) {
-      toast.error(error.message);
-      setLoading(false);
-    }
-  };
-
-  const handleAppleSignIn = async () => {
-    setLoading(true);
-    const { error } = await signInWithApple();
+    const { error } = await signInWithGoogle((location.state as SignInRouteState | null)?.googleReturnTo);
     
     if (error) {
       toast.error(error.message);
@@ -383,18 +404,6 @@ export default function Auth() {
                     />
                   </svg>
                   Continue with Google
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full h-12 mt-3"
-                  onClick={handleAppleSignIn}
-                  disabled={loading}
-                >
-                  <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
-                  </svg>
-                  Continue with Apple
                 </Button>
                 <div className="relative my-6">
                   <div className="absolute inset-0 flex items-center">

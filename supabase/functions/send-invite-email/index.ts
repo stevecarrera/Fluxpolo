@@ -70,7 +70,7 @@ serve(async (req: Request) => {
     const inviterEmail = escapeHtml(invitation.inviter_email || "A coach");
     const inviteLink = escapeHtml(buildInviteLink(invitation.id));
 
-    const logoUrl = "https://water-polo-stats.lovable.app/lovable-uploads/b0ba6938-b7a6-4d7d-9189-d92dc0edf633.png";
+    const logoUrl = "https://fluxpolo.com/lovable-uploads/b0ba6938-b7a6-4d7d-9189-d92dc0edf633.png";
 
     const htmlEmail = `
 <!DOCTYPE html>
@@ -115,7 +115,7 @@ serve(async (req: Request) => {
                       </tr>
                     </table>
                     <p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#8888a0;">
-                      You'll need to create a free account to join. This invitation expires in 7 days.
+                      You'll need to create an account to join. This invitation expires in 7 days.
                     </p>
                   </td>
                 </tr>

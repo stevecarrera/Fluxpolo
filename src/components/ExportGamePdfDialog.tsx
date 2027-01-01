@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { getShowGoalsByPhase } from "@/hooks/useShowGoalsByPhase";
 import { Loader2, Download, Copy, Check, FileText } from "lucide-react";
 import { UnsyncedExportWarning } from "@/components/UnsyncedExportWarning";
+import { parseLocalDate } from "@/lib/dateUtils";
 
 interface ExportGamePdfDialogProps {
   open: boolean;
@@ -120,7 +121,7 @@ export function ExportGamePdfDialog({
           <DialogDescription>
             {game && (
               <span>
-                vs {game.opponent} - {new Date(game.date).toLocaleDateString()}
+                vs {game.opponent} - {parseLocalDate(game.date).toLocaleDateString()}
               </span>
             )}
           </DialogDescription>

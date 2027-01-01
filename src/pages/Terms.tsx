@@ -153,7 +153,7 @@ export default function Terms() {
       <footer className="border-t border-border/40 py-8 mt-16">
         <div className="container mx-auto px-4">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-muted-foreground">
-            <p>© 2025 FluxPolo</p>
+            <p>© {new Date().getFullYear()} FluxPolo</p>
             <span className="hidden sm:inline">|</span>
             <Link to="/privacy" className="hover:text-primary transition-colors">
               Privacy Policy

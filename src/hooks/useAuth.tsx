@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import { clearPendingGoogleSignIn, startPendingGoogleSignIn } from "@/lib/googleSignInRedirect";
 
 // Last session seen on this page load. Every screen calls useAuth on its own,
 // so without this each new screen would start as "still checking sign-in" and
@@ -77,21 +78,22 @@ export function useAuth() {
     return { data: signInData, error: signInError, isNewUser: false };
   };
 
-  const signInWithGoogle = async () => {
-    const { error } = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-      extraParams: {
-        prompt: "select_account",
-      },
-    });
-    return { error };
-  };
-
-  const signInWithApple = async () => {
-    const { error } = await lovable.auth.signInWithOAuth("apple", {
-      redirect_uri: window.location.origin,
-    });
-    return { error };
+  const signInWithGoogle = async (returnTo?: string): Promise<{ error: Error | null }> => {
+    startPendingGoogleSignIn(returnTo);
+    try {
+      // Google returns to the homepage, which sends the coach on (see Landing).
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+        extraParams: {
+          prompt: "select_account",
+        },
+      });
+      if (result.error) clearPendingGoogleSignIn();
+      return { error: result.error ?? null };
+    } catch (e) {
+      clearPendingGoogleSignIn();
+      return { error: e instanceof Error ? e : new Error(String(e)) };
+    }
   };
 
   const resetPassword = async (email: string) => {
@@ -156,7 +158,6 @@ export function useAuth() {
     signUp,
     signInOrSignUp,
     signInWithGoogle,
-    signInWithApple,
     resetPassword,
     updatePassword,
     signOut,

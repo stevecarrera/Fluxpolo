@@ -118,7 +118,7 @@ serve(async (req: Request) => {
     }
     const resetUrl = escapeHtml(actionLink);
 
-    const logoUrl = "https://water-polo-stats.lovable.app/lovable-uploads/b0ba6938-b7a6-4d7d-9189-d92dc0edf633.png";
+    const logoUrl = "https://fluxpolo.com/lovable-uploads/b0ba6938-b7a6-4d7d-9189-d92dc0edf633.png";
 
     const htmlEmail = `
 <!DOCTYPE html>

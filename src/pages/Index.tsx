@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { format } from "date-fns";
+import { parseLocalDate } from "@/lib/dateUtils";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useTeamAccess } from "@/hooks/useTeamAccess";
@@ -1975,7 +1976,7 @@ export default function Index() {
                      games[0].game_type === 'playoff' ? 'P' : 'L'}
                   </Badge>
                   <span className="text-xs text-amber-900 dark:text-amber-100 font-medium">
-                    {format(new Date(games[0].date), 'MMM d')}
+                    {format(parseLocalDate(games[0].date), 'MMM d')}
                   </span>
                 </div>
                 <span className="text-sm text-amber-900 dark:text-amber-100">vs {games[0].opponent}</span>
@@ -1998,7 +1999,7 @@ export default function Index() {
                            games.find(g => g.id === selectedGame)?.game_type === 'playoff' ? 'P' : 'L'}
                         </Badge>
                         <span className="text-xs text-foreground font-medium">
-                          {format(new Date(games.find(g => g.id === selectedGame)!.date), 'MMM d')}
+                          {format(parseLocalDate(games.find(g => g.id === selectedGame)!.date), 'MMM d')}
                         </span>
                       </div>
                       <span className="text-sm">vs {games.find(g => g.id === selectedGame)?.opponent}</span>
@@ -2016,7 +2017,7 @@ export default function Index() {
                           {gameTypeLabel}
                         </Badge>
                         <span className="text-xs text-foreground font-medium">
-                          {format(new Date(game.date), 'MMM d')}
+                          {format(parseLocalDate(game.date), 'MMM d')}
                         </span>
                         <span>vs {game.opponent}</span>
                         {game.status === "completed" && (
@@ -2622,7 +2623,7 @@ export default function Index() {
         <footer className="border-t border-border/40 py-4 mt-8">
           <div className="container mx-auto px-4">
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 text-xs text-muted-foreground">
-              <span>© 2025 FluxPolo</span>
+              <span>© {new Date().getFullYear()} FluxPolo</span>
               <span className="hidden sm:inline">|</span>
               <Link to="/privacy" className="hover:text-primary transition-colors">
                 Privacy Policy
