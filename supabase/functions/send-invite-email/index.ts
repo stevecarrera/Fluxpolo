@@ -140,6 +140,7 @@ serve(async (req: Request) => {
     const emailResponse = await resend.emails.send({
       from: "Flux <noreply@contact.fluxpolo.com>",
       to: [email],
+      reply_to: "hello@fluxpolo.com",
       subject: `You've been invited to join ${rawTeamName} on FluxPolo`,
       html: htmlEmail,
     });

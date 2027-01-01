@@ -185,6 +185,7 @@ serve(async (req: Request) => {
     const emailResponse = await resend.emails.send({
       from: "Flux <noreply@contact.fluxpolo.com>",
       to: [email],
+      reply_to: "hello@fluxpolo.com",
       subject: "Reset your password — Flux",
       html: htmlEmail,
     });
