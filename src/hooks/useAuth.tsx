@@ -96,6 +96,21 @@ export function useAuth() {
     }
   };
 
+  const signInWithApple = async (returnTo?: string): Promise<{ error: Error | null }> => {
+    startPendingGoogleSignIn(returnTo);
+    try {
+      // Apple returns to the homepage, which sends the coach on (see Landing).
+      const result = await lovable.auth.signInWithOAuth("apple", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) clearPendingGoogleSignIn();
+      return { error: result.error ?? null };
+    } catch (e) {
+      clearPendingGoogleSignIn();
+      return { error: e instanceof Error ? e : new Error(String(e)) };
+    }
+  };
+
   const resetPassword = async (email: string) => {
     const response = await fetch(
       `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-password-reset`,
@@ -158,6 +173,7 @@ export function useAuth() {
     signUp,
     signInOrSignUp,
     signInWithGoogle,
+    signInWithApple,
     resetPassword,
     updatePassword,
     signOut,

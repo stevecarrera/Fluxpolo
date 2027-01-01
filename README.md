@@ -78,7 +78,7 @@ The production build writes the site to `dist/`.
 
 FluxPolo was built with Lovable, and two parts still depend on Lovable services:
 
-1. Google sign in goes through Lovable's sign in service (`@lovable.dev/cloud-auth-js` in `src/integrations/lovable/`). Outside Lovable hosting, this button may not work. Email and password sign in uses Supabase directly. To offer Google sign in on your own hosting, you would need to switch that button to Supabase's own Google OAuth provider.
+1. Google and Apple sign in go through Lovable's sign in service (`@lovable.dev/cloud-auth-js` in `src/integrations/lovable/`). Outside Lovable hosting, these buttons may not work. Email and password sign in uses Supabase directly. To offer Google or Apple sign in on your own hosting, you would need to switch those buttons to Supabase's own OAuth providers.
 2. The AI guide writer (`supabase/functions/generate-seo-post`) calls Lovable's AI gateway with `LOVABLE_API_KEY`. Without that key, guides are not generated. The rest of the app does not need it.
 
 Some development tools (`lovable-tagger` and the Lovable Vite plugins) only run during local development.
