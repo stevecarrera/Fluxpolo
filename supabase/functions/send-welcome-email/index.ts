@@ -101,7 +101,7 @@ serve(async (req: Request) => {
                       </tr>
                     </table>
                     <p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#8888a0;">
-                      Questions? Just reply to this email or reach out to <a href="mailto:stevegcarrera@gmail.com" style="color:#007AFF;">stevegcarrera@gmail.com</a>.
+                      Questions? Just reply to this email or reach out to <a href="mailto:hello@fluxpolo.com" style="color:#007AFF;">hello@fluxpolo.com</a>.
                     </p>
                   </td>
                 </tr>
@@ -126,6 +126,7 @@ serve(async (req: Request) => {
     const emailResponse = await resend.emails.send({
       from: "Flux <noreply@contact.fluxpolo.com>",
       to: [email],
+      reply_to: "hello@fluxpolo.com",
       subject: "Welcome to FluxPolo",
       html: htmlEmail,
     });

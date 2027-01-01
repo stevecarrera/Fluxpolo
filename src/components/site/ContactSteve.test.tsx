@@ -23,9 +23,9 @@ const openDialog = () => {
 
 describe("Contact Steve", () => {
   it("uses the exact address already in the codebase", () => {
-    expect(CONTACT_EMAIL).toBe("stevegcarrera@gmail.com");
-    expect(CONTACT_MAILTO).toBe("mailto:stevegcarrera@gmail.com");
-    expect(CONTACT_GMAIL_URL).toBe("https://mail.google.com/mail/?view=cm&to=stevegcarrera%40gmail.com");
+    expect(CONTACT_EMAIL).toBe("hello@fluxpolo.com");
+    expect(CONTACT_MAILTO).toBe("mailto:hello@fluxpolo.com");
+    expect(CONTACT_GMAIL_URL).toBe("https://mail.google.com/mail/?view=cm&to=hello%40fluxpolo.com");
   });
 
   it("renders the trigger as a real mailto link and keeps the dialog closed until clicked", () => {

@@ -89,4 +89,4 @@ The code still contains links to fluxpolo.com, for example in the sitemap, PDF s
 
 ## Reporting a security problem
 
-Please report security problems privately instead of opening a public issue. Email Steve at stevegcarrera@gmail.com with a description of the problem and how to reproduce it.
+Please report security problems privately instead of opening a public issue. Email Steve at hello@fluxpolo.com with a description of the problem and how to reproduce it.
