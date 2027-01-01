@@ -62,6 +62,8 @@ async function open(path: string, state: unknown = null) {
   );
 }
 const where = () => screen.getByTestId("where").textContent;
+const google = () => screen.findByRole("button", { name: "Continue with Google" });
+const apple = () => screen.findByRole("button", { name: "Continue with Apple" });
 
 // Landing and Auth must share one router copy with this file.
 vi.mock("react-router-dom", async (original) => {
@@ -124,13 +126,11 @@ describe("homepage", () => {
 });
 
 describe("sign-in page", () => {
-  const google = () => screen.findByRole("button", { name: "Continue with Google" });
-
-  it("offers Google and email, and not Apple", async () => {
+  it("offers Google, Apple, and email", async () => {
     await open("/app/auth");
     expect(await google()).toBeInTheDocument();
+    expect(await apple()).toBeInTheDocument();
     expect(screen.getByText("Or continue with email")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /apple/i })).not.toBeInTheDocument();
   });
 
   it("remembers the protected page before leaving for Google", async () => {
@@ -175,5 +175,47 @@ describe("sign-in page", () => {
     await google();
     act(() => setSession(signedIn));
     await waitFor(() => expect(where()).toBe("/app"));
+  });
+});
+
+describe("Apple sign-in", () => {
+  it("returns to /app after a popup sign-in", async () => {
+    mocks.signInWithOAuth.mockImplementation(async () => {
+      act(() => setSession(signedIn));
+      return { error: null, redirected: false };
+    });
+    await open("/app/auth");
+    fireEvent.click(await apple());
+    await waitFor(() => expect(where()).toBe("/app"));
+    expect(mocks.signInWithOAuth).toHaveBeenCalledWith("apple", {
+      redirect_uri: window.location.origin,
+    });
+    expect(sessionStorage.getItem(PENDING_GOOGLE_SIGN_IN_KEY)).toBeNull();
+  });
+
+  it("returns to an invite link after a popup sign-in", async () => {
+    sessionStorage.setItem(REDIRECT_AFTER_LOGIN_KEY, "/app/accept-invite/abc");
+    mocks.signInWithOAuth.mockImplementation(async () => {
+      act(() => setSession(signedIn));
+      return { error: null, redirected: false };
+    });
+    await open("/app/auth");
+    fireEvent.click(await apple());
+    await waitFor(() => expect(where()).toBe("/app/accept-invite/abc"));
+    expect(sessionStorage.getItem(PENDING_GOOGLE_SIGN_IN_KEY)).toBeNull();
+    expect(sessionStorage.getItem(REDIRECT_AFTER_LOGIN_KEY)).toBeNull();
+  });
+
+  it.each(["returned", "thrown"])("clears the pending sign-in after a %s Apple failure", async (kind) => {
+    const error = new Error("Sign in was cancelled");
+    if (kind === "returned") mocks.signInWithOAuth.mockResolvedValue({ error });
+    else mocks.signInWithOAuth.mockRejectedValue(error);
+    await open("/app/auth");
+    fireEvent.click(await apple());
+    await waitFor(() => expect(mocks.signInWithOAuth).toHaveBeenCalledWith("apple", {
+      redirect_uri: window.location.origin,
+    }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Continue with Apple" })).toBeEnabled());
+    expect(sessionStorage.getItem(PENDING_GOOGLE_SIGN_IN_KEY)).toBeNull();
   });
 });
